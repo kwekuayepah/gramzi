@@ -1,10 +1,17 @@
 import { CLUE_SCHEDULE } from "@/lib/config";
 import type { Clues } from "@/lib/types";
+import { TextLink } from "./Button";
 
 type ClueBarProps = {
+  puzzleNumber: number;
   clues: Clues;
   guessCount: number;
   isPlaying: boolean;
+  /** Replaces the clue line when there is something the player must fix. */
+  error?: string | null;
+  /** Shown once the game is over, in place of the nudge. */
+  outcome?: string | null;
+  onHowToPlay: () => void;
 };
 
 function guessesUntil(unlocksAfter: number, guessCount: number): string {
@@ -12,39 +19,52 @@ function guessesUntil(unlocksAfter: number, guessCount: number): string {
   return left === 1 ? "1 more guess" : `${left} more guesses`;
 }
 
-/** Shows the free clues, the unlocked ones, and what unlocks next. */
-export function ClueBar({ clues, guessCount, isPlaying }: ClueBarProps) {
-  const { hint, revealedLetter } = clues;
+/** What unlocks next, in the game's voice. Null once nothing is left to unlock. */
+function getNudge(clues: Clues, guessCount: number): string | null {
+  if (clues.hint === null) {
+    return `Need a nudge? A clue unlocks in ${guessesUntil(CLUE_SCHEDULE.hintAfterGuess, guessCount)}.`;
+  }
+  if (guessCount < CLUE_SCHEDULE.letterAfterGuess) {
+    return `A letter unlocks in ${guessesUntil(CLUE_SCHEDULE.letterAfterGuess, guessCount)}.`;
+  }
+  return null;
+}
 
-  const nextUnlock = !isPlaying
-    ? null
-    : hint === null
-      ? `Clue unlocks in ${guessesUntil(CLUE_SCHEDULE.hintAfterGuess, guessCount)}`
-      : guessCount < CLUE_SCHEDULE.letterAfterGuess
-        ? `A letter unlocks in ${guessesUntil(CLUE_SCHEDULE.letterAfterGuess, guessCount)}`
-        : null;
+/** The facts you start with, the clues you have unlocked, and what unlocks next. */
+export function ClueBar({
+  puzzleNumber,
+  clues,
+  guessCount,
+  isPlaying,
+  error,
+  outcome,
+  onHowToPlay,
+}: ClueBarProps) {
+  const { hint, revealedLetter } = clues;
+  const facts = [`No. ${puzzleNumber}`, clues.category, `${clues.length} letters`];
+  if (revealedLetter) facts.push(`Letter ${revealedLetter.index + 1} is ${revealedLetter.letter}`);
+
+  const nudge = isPlaying ? getNudge(clues, guessCount) : outcome;
 
   return (
-    <section aria-label="Clues" aria-live="polite" className="mx-auto w-full max-w-lg text-center">
-      <div className="flex flex-wrap items-center justify-center gap-2 text-xs font-semibold tracking-wide uppercase">
-        <span className="rounded-full bg-accent/15 px-2.5 py-1 text-accent">{clues.category}</span>
-        <span className="rounded-full bg-key px-2.5 py-1 text-ink/70">{clues.length} letters</span>
-        {revealedLetter && (
-          <span className="rounded-full bg-key px-2.5 py-1 text-ink/70">
-            Letter {revealedLetter.index + 1} is{" "}
-            <span className="font-mono text-ink">{revealedLetter.letter}</span>
-          </span>
-        )}
+    <section aria-label="Clues" className="py-3">
+      <div className="flex items-baseline justify-between gap-3">
+        <p className="text-caption text-muted">{facts.join(" · ")}</p>
+        <TextLink onClick={onHowToPlay} className="shrink-0">
+          How to play
+        </TextLink>
       </div>
 
-      <p className="mt-2 min-h-10 text-sm leading-snug text-balance">
-        {hint ? (
-          <span className="text-ink">{hint}</span>
+      <div aria-live="polite" className="mt-2 min-h-12 text-small text-balance">
+        {error ? (
+          <p className="text-error">{error}</p>
         ) : (
-          <span className="text-ink/50">{nextUnlock}</span>
+          <>
+            {hint && <p>{hint}</p>}
+            {nudge && <p className="text-muted">{nudge}</p>}
+          </>
         )}
-        {hint && nextUnlock && <span className="block text-xs text-ink/50">{nextUnlock}</span>}
-      </p>
+      </div>
     </section>
   );
 }

@@ -1,6 +1,7 @@
 import { MAX_GUESSES, STORAGE_KEYS } from "./config";
 import { isValidGuess } from "./game";
 import { createEmptyStats } from "./stats";
+import { parseThemePreference, type ThemePreference } from "./theme";
 import type { GameState, Stats } from "./types";
 
 /** The slice of the Web Storage API we use. Lets tests pass in a fake. */
@@ -115,4 +116,20 @@ export function hasSeenHelp(storage: StorageLike | null): boolean {
 
 export function markHelpSeen(storage: StorageLike | null): void {
   writeJson(storage, STORAGE_KEYS.seenHelp, true);
+}
+
+export function loadThemePreference(storage: StorageLike | null): ThemePreference {
+  return parseThemePreference(readJson(storage, STORAGE_KEYS.theme));
+}
+
+export function saveThemePreference(storage: StorageLike | null, preference: ThemePreference): void {
+  writeJson(storage, STORAGE_KEYS.theme, preference);
+}
+
+export function loadHighContrast(storage: StorageLike | null): boolean {
+  return readJson(storage, STORAGE_KEYS.highContrast) === true;
+}
+
+export function saveHighContrast(storage: StorageLike | null, enabled: boolean): void {
+  writeJson(storage, STORAGE_KEYS.highContrast, enabled);
 }

@@ -2,30 +2,55 @@
 
 import { useState } from "react";
 import { countCluesUsed } from "@/lib/clues";
-import { MAX_GUESSES } from "@/lib/config";
+import {
+  MAX_GUESSES,
+  PLACEHOLDER_WORD_LENGTH,
+  SHARE_EMOJI,
+  SHARE_EMOJI_HIGH_CONTRAST,
+} from "@/lib/config";
 import { buildShareText } from "@/lib/share";
 import { getBrowserStorage, hasSeenHelp, markHelpSeen } from "@/lib/storage";
 import { getResultDelayMs } from "@/lib/timing";
 import { useGame } from "@/hooks/useGame";
 import { usePuzzleNumber } from "@/hooks/usePuzzleNumber";
+import { useHighContrast } from "@/hooks/useTheme";
 import { Board } from "./Board";
+import { IconButton } from "./Button";
 import { ClueBar } from "./ClueBar";
 import { HowToPlayModal } from "./HowToPlayModal";
+import { SettingsIcon, StatsIcon } from "./icons";
 import { Keyboard } from "./Keyboard";
 import { LogoWordmark } from "./LogoWordmark";
 import { ResultModal } from "./ResultModal";
+import { SettingsModal } from "./SettingsModal";
 
 /** Tile size of the wordmark in the header, in pixels. */
-const HEADER_TILE_PX = 26;
+const HEADER_TILE_PX = 24;
 
 /** Works out which puzzle it is, then hands over to the game for that day. */
 export function Game() {
   const puzzleNumber = usePuzzleNumber();
 
+  // Before the browser takes over there is no "today" yet, so show the board's
+  // outline. It looks like the game from the first paint instead of a spinner.
   if (puzzleNumber === null) {
     return (
       <Shell>
-        <p className="m-auto text-sm text-ink/50">Fetching today&apos;s word…</p>
+        <div className="py-3" aria-hidden="true">
+          <div className="min-h-18" />
+        </div>
+        <Board
+          wordLength={PLACEHOLDER_WORD_LENGTH}
+          maxGuesses={MAX_GUESSES}
+          guesses={[]}
+          results={[]}
+          currentGuess=""
+          isPlaying={false}
+          revealedLetter={null}
+          rejectedCount={0}
+          celebrate={false}
+        />
+        <Keyboard keyboardState={{}} onLetter={noop} onEnter={noop} onBackspace={noop} disabled />
       </Shell>
     );
   }
@@ -34,70 +59,66 @@ export function Game() {
   return <DailyGame key={puzzleNumber} puzzleNumber={puzzleNumber} />;
 }
 
+function noop() {}
+
+/** Which modal the player has opened. `null` leaves it to the game. */
+type Panel = "help" | "stats" | "settings" | "none" | null;
+
 function DailyGame({ puzzleNumber }: { puzzleNumber: number }) {
-  // null = follow the game (open once it ends); true/false = the player's choice.
-  const [modalChoice, setModalChoice] = useState<boolean | null>(null);
   // First-time visitors get the rules. Safe to read storage here: this
   // component is only ever mounted in the browser.
-  const [helpOpen, setHelpOpen] = useState(() => !hasSeenHelp(getBrowserStorage()));
-  const game = useGame(puzzleNumber, modalChoice === true || helpOpen);
-
-  function closeHelp() {
-    markHelpSeen(getBrowserStorage());
-    setHelpOpen(false);
-  }
+  const [panel, setPanel] = useState<Panel>(() =>
+    hasSeenHelp(getBrowserStorage()) ? null : "help",
+  );
+  const game = useGame(puzzleNumber, panel !== null && panel !== "none");
+  const [highContrast] = useHighContrast();
 
   const isPlaying = game.status === "playing";
-  const resultOpen = !helpOpen && (modalChoice ?? !isPlaying);
   const wordLength = game.word.word.length;
+  // With nothing chosen, the result opens by itself once the game is over.
+  const openPanel = panel ?? (isPlaying ? "none" : "stats");
 
-  const statusLine = game.showLengthHint
-    ? `Needs ${wordLength} letters. Any letters will do.`
-    : game.status === "lost"
-      ? `The word was ${game.word.word}.`
-      : "";
+  function closePanel() {
+    if (panel === "help") markHelpSeen(getBrowserStorage());
+    // Mid-game, go back to following the game so the result still opens by
+    // itself at the end. Once it is over, closed means closed.
+    setPanel(isPlaying ? null : "none");
+  }
 
   return (
     <Shell
-      puzzleNumber={puzzleNumber}
-      action={
-        <div className="flex shrink-0 gap-2">
-          <button
-            type="button"
-            onClick={() => setHelpOpen(true)}
-            aria-label="How to play"
-            className="size-9 rounded-full bg-key text-sm font-bold hover:bg-line"
-          >
-            ?
-          </button>
-          <button
-            type="button"
-            onClick={() => setModalChoice(true)}
-            className="h-9 rounded-full bg-key px-3 text-sm font-semibold hover:bg-line"
-          >
-            {isPlaying ? "Stats" : "Results"}
-          </button>
-        </div>
+      actions={
+        <>
+          <IconButton label={isPlaying ? "Stats" : "Results"} onClick={() => setPanel("stats")}>
+            <StatsIcon />
+          </IconButton>
+          <IconButton label="Settings" onClick={() => setPanel("settings")}>
+            <SettingsIcon />
+          </IconButton>
+        </>
       }
     >
-      <ClueBar clues={game.clues} guessCount={game.guesses.length} isPlaying={isPlaying} />
+      <ClueBar
+        puzzleNumber={puzzleNumber}
+        clues={game.clues}
+        guessCount={game.guesses.length}
+        isPlaying={isPlaying}
+        error={game.showLengthHint ? `That needs ${wordLength} letters. Any letters will do.` : null}
+        outcome={game.status === "lost" ? `The word was ${game.word.word}.` : null}
+        onHowToPlay={() => setPanel("help")}
+      />
 
-      <div className="flex flex-1 flex-col justify-center py-1 sm:py-3">
-        <Board
-          wordLength={wordLength}
-          maxGuesses={MAX_GUESSES}
-          guesses={game.guesses}
-          results={game.results}
-          currentGuess={game.currentGuess}
-          isPlaying={isPlaying}
-          revealedLetter={game.clues.revealedLetter}
-          rejectedCount={game.rejectedCount}
-          celebrate={game.finishedJustNow && game.status === "won"}
-        />
-        <p role="status" className="mt-2 min-h-5 text-center text-sm font-medium text-ink/70">
-          {statusLine}
-        </p>
-      </div>
+      <Board
+        wordLength={wordLength}
+        maxGuesses={MAX_GUESSES}
+        guesses={game.guesses}
+        results={game.results}
+        currentGuess={game.currentGuess}
+        isPlaying={isPlaying}
+        revealedLetter={game.clues.revealedLetter}
+        rejectedCount={game.rejectedCount}
+        celebrate={game.finishedJustNow && game.status === "won"}
+      />
 
       <Keyboard
         keyboardState={game.keyboardState}
@@ -106,25 +127,29 @@ function DailyGame({ puzzleNumber }: { puzzleNumber: number }) {
         onBackspace={game.removeLetter}
       />
 
-      {helpOpen && <HowToPlayModal onClose={closeHelp} />}
-
-      {resultOpen && (
+      {openPanel === "help" && <HowToPlayModal onClose={closePanel} />}
+      {openPanel === "settings" && <SettingsModal onClose={closePanel} />}
+      {openPanel === "stats" && (
         <ResultModal
           status={game.status}
           word={game.word}
           puzzleNumber={puzzleNumber}
           guessCount={game.guesses.length}
           stats={game.stats}
-          shareText={buildShareText(puzzleNumber, game.results, countCluesUsed(game.guesses.length))}
+          shareText={buildShareText(
+            puzzleNumber,
+            game.results,
+            countCluesUsed(game.guesses.length),
+            MAX_GUESSES,
+            highContrast ? SHARE_EMOJI_HIGH_CONTRAST : SHARE_EMOJI,
+          )}
           // Only hold back the modal that opens by itself right after the last guess.
           delayMs={
-            game.finishedJustNow && modalChoice === null
+            game.finishedJustNow && panel === null
               ? getResultDelayMs(wordLength, game.status === "won")
               : 0
           }
-          // Mid-game, go back to following the game so the result still opens
-          // by itself at the end. Once it is over, closed means closed.
-          onClose={() => setModalChoice(isPlaying ? null : false)}
+          onClose={closePanel}
         />
       )}
     </Shell>
@@ -132,28 +157,21 @@ function DailyGame({ puzzleNumber }: { puzzleNumber: number }) {
 }
 
 type ShellProps = {
-  puzzleNumber?: number;
-  action?: React.ReactNode;
+  actions?: React.ReactNode;
   children: React.ReactNode;
 };
 
 /** The page frame. Rendered on the server too, so it must not depend on the date. */
-function Shell({ puzzleNumber, action, children }: ShellProps) {
+function Shell({ actions, children }: ShellProps) {
   return (
-    <div className="mx-auto flex h-dvh w-full max-w-xl flex-col px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-      <header className="mb-3 flex items-center justify-between border-b border-line pb-3">
-        <div>
-          <h1>
-            <LogoWordmark size={HEADER_TILE_PX} />
-          </h1>
-          <p className="mt-1.5 text-xs text-ink/55 [@media(max-height:620px)]:hidden">
-            The daily word game for people who say &ldquo;let&apos;s take this offline&rdquo;
-            {puzzleNumber !== undefined && <span> · #{puzzleNumber}</span>}
-          </p>
-        </div>
-        {action}
+    <div className="mx-auto flex h-dvh w-full max-w-game flex-col px-3 pb-[max(--spacing(3),env(safe-area-inset-bottom))]">
+      <header className="flex h-14 shrink-0 items-center justify-between border-b border-border">
+        <h1>
+          <LogoWordmark size={HEADER_TILE_PX} />
+        </h1>
+        <div className="-mr-2 flex">{actions}</div>
       </header>
-      <main className="flex min-h-0 flex-1 flex-col">{children}</main>
+      <main className="flex min-h-0 flex-1 flex-col gap-3">{children}</main>
     </div>
   );
 }

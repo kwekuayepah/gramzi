@@ -1,27 +1,25 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Space_Grotesk } from "next/font/google";
-import { BRAND, BRAND_CSS_VARIABLES } from "@/lib/brand";
+import { Inter, Space_Grotesk } from "next/font/google";
+import { ThemeSync } from "@/components/ThemeSync";
+import { BRAND } from "@/lib/brand";
+import { buildThemeInitScript } from "@/lib/theme";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+// Headings, logo and tile letters. Exposed to the theme as --font-display.
+const displayFont = Space_Grotesk({
+  variable: "--font-space-grotesk",
+  weight: ["500", "700"],
   subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+// Body and UI text. Exposed to the theme as --font-body.
+const bodyFont = Inter({
+  variable: "--font-inter",
+  weight: ["400", "500"],
   subsets: ["latin"],
 });
 
-// Keep `weight` and `variable` in step with BRAND.font in lib/brand.ts.
-// next/font needs literal values here, so they cannot be read from it.
-const brandFont = Space_Grotesk({
-  variable: "--font-brand",
-  weight: "700",
-  subsets: ["latin"],
-});
-
-const TITLE = "Gramzi: the daily word game for tech and startup people";
+const TITLE = "Gramzi: the daily word game for tech people";
 const DESCRIPTION =
   "Guess today's tech or startup word in six tries, unlock clues as you go, and finally learn what everyone in the meeting meant.";
 
@@ -40,20 +38,28 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f7f5f0" },
+    { media: "(prefers-color-scheme: light)", color: BRAND.colors.paper },
     { media: "(prefers-color-scheme: dark)", color: BRAND.colors.ink },
   ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
+    // The inline script below may add data-theme / data-contrast before React
+    // loads, so React is told not to complain about those attributes.
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${brandFont.variable} antialiased`}
-      // Hands the brand colours to CSS; app/globals.css builds the theme on them.
-      style={BRAND_CSS_VARIABLES}
+      className={`${displayFont.variable} ${bodyFont.variable} antialiased`}
+      suppressHydrationWarning
     >
-      <body>{children}</body>
+      <head>
+        {/* Applies the saved theme before the first paint, so there is no flash. */}
+        <script dangerouslySetInnerHTML={{ __html: buildThemeInitScript() }} />
+      </head>
+      <body>
+        <ThemeSync />
+        {children}
+      </body>
     </html>
   );
 }

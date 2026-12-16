@@ -1,6 +1,6 @@
 import { getBounceDelayMs } from "@/lib/timing";
 import type { LetterState, RevealedLetter } from "@/lib/types";
-import { Tile } from "./Tile";
+import { Tile, type TileLook } from "./Tile";
 
 type RowProps = {
   length: number;
@@ -14,24 +14,34 @@ type RowProps = {
   shake?: boolean;
   /** Plays the winning hop after the tiles have flipped. */
   celebrate?: boolean;
+  /** Set to false to show a scored row without the flip (e.g. in an example). */
+  animate?: boolean;
 };
 
-export function Row({ length, letters, result, ghost, shake = false, celebrate = false }: RowProps) {
+export function Row({
+  length,
+  letters,
+  result,
+  ghost,
+  shake = false,
+  celebrate = false,
+  animate = true,
+}: RowProps) {
   return (
     <div
-      className={`grid gap-1.5 ${shake ? "animate-shake" : ""}`}
-      style={{ gridTemplateColumns: `repeat(${length}, minmax(0, 1fr))` }}
+      className={`tile-row ${shake ? "animate-shake" : ""}`}
+      style={{ "--cols": length } as React.CSSProperties}
     >
       {Array.from({ length }, (_, index) => {
         const typed = letters[index] ?? "";
         const showGhost = typed === "" && ghost?.index === index;
+        const look: TileLook = result?.[index] ?? (showGhost ? "ghost" : typed ? "typed" : "empty");
         return (
           <Tile
             key={index}
-            index={index}
             letter={showGhost ? ghost.letter : typed}
-            state={result?.[index]}
-            ghost={showGhost}
+            look={look}
+            revealIndex={result && animate ? index : undefined}
             bounceDelayMs={celebrate ? getBounceDelayMs(length, index) : undefined}
           />
         );

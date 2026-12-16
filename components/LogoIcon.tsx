@@ -26,7 +26,7 @@ export function LogoIcon({ size = ICON.outer, fontFamily = BRAND_FONT_STACK }: L
         flexShrink: 0,
         width: size,
         height: size,
-        borderRadius: ICON.outerRadius * scale,
+        borderRadius: size * ICON.outerRadiusRatio,
         background: BRAND.colors.ink,
       }}
     >

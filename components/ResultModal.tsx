@@ -1,22 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import { GAME_NAME, MAX_GUESSES } from "@/lib/config";
+import { GAME_NAME, MAX_GUESSES, TOAST_MS } from "@/lib/config";
 import { getCurrentStreak, getWinPercent } from "@/lib/stats";
 import type { GameStatus, Stats, Word } from "@/lib/types";
+import { Button } from "./Button";
+import { Card } from "./Card";
 import { Modal } from "./Modal";
 
-/** Indexed by number of guesses taken. Kind, never smug. */
-const WIN_LINES = [
-  "First try. Suspicious, but we'll allow it.",
-  "Two guesses. You've clearly sat through the meetings.",
-  "Three. Smooth.",
-  "Got it in four. Solid work.",
-  "Five. A late pivot, but it landed.",
-  "Down to the wire. Shipped is shipped.",
-];
-
-const LOSS_LINE = "Not this time. Now you'll know it in the next meeting.";
+const HEADLINES: Record<GameStatus, string> = {
+  playing: "Your stats",
+  won: "Nailed it.",
+  lost: "Next one's yours.",
+};
 
 type ResultModalProps = {
   status: GameStatus;
@@ -49,49 +45,60 @@ export function ResultModal({
     try {
       await navigator.clipboard.writeText(shareText);
       setCopyState("copied");
+      window.setTimeout(() => setCopyState("idle"), TOAST_MS);
     } catch {
       setCopyState("failed");
     }
   }
 
-  const headline = !finished
-    ? "Your stats"
-    : status === "won"
-      ? WIN_LINES[Math.min(guessCount, WIN_LINES.length) - 1]
-      : LOSS_LINE;
+  const summary =
+    status === "won"
+      ? `Solved in ${guessCount} of ${MAX_GUESSES}.`
+      : status === "lost"
+        ? `The word was ${word.word}.`
+        : null;
 
   return (
-    <Modal eyebrow={`${GAME_NAME} #${puzzleNumber}`} title={headline} delayMs={delayMs} onClose={onClose}>
-        {finished && <Explainer word={word} />}
+    <Modal
+      eyebrow={`${GAME_NAME} No. ${puzzleNumber}`}
+      title={HEADLINES[status]}
+      delayMs={delayMs}
+      onClose={onClose}
+    >
+      {summary && <p className="mt-1 text-small text-muted">{summary}</p>}
 
-        <StatsPanel stats={stats} puzzleNumber={puzzleNumber} highlight={status === "won" ? guessCount : null} />
+      {finished && <Explainer word={word} />}
 
-        {finished && (
-          <div className="mt-5">
-            <button
-              type="button"
-              onClick={copyResult}
-              className="w-full rounded-xl bg-accent px-4 py-3 font-semibold text-white transition-transform active:scale-[0.98]"
+      {finished && (
+        <div className="relative mt-4">
+          {copyState === "copied" && (
+            <p
+              role="status"
+              className="animate-toast absolute -top-10 left-1/2 -translate-x-1/2 rounded-button bg-text px-3 py-1.5 text-caption text-bg"
             >
-              {copyState === "copied" ? "Copied. Go brag." : "Share result"}
-            </button>
-            {copyState === "failed" && (
-              <div className="mt-3">
-                <p className="text-sm text-ink/70">
-                  Your browser blocked the copy. Select the text below and copy it yourself:
-                </p>
-                <textarea
-                  readOnly
-                  value={shareText}
-                  rows={shareText.split("\n").length}
-                  onFocus={(event) => event.currentTarget.select()}
-                  className="mt-2 w-full resize-none rounded-lg border border-line bg-paper p-2 font-mono text-sm"
-                />
-              </div>
-            )}
-            <p className="mt-3 text-center text-xs text-ink/50">A new word drops at midnight UTC.</p>
-          </div>
-        )}
+              Copied
+            </p>
+          )}
+          <Button onClick={copyResult}>Share result</Button>
+          {copyState === "failed" && (
+            <div className="mt-3">
+              <p className="text-small text-muted">
+                Your browser blocked the copy. Select the text below and copy it yourself.
+              </p>
+              <textarea
+                readOnly
+                value={shareText}
+                rows={shareText.split("\n").length}
+                onFocus={(event) => event.currentTarget.select()}
+                className="mt-2 w-full resize-none rounded-button border border-border bg-bg p-3 text-small"
+              />
+            </div>
+          )}
+          <p className="mt-3 text-center text-caption text-muted">A new word arrives at midnight UTC.</p>
+        </div>
+      )}
+
+      <StatsPanel stats={stats} puzzleNumber={puzzleNumber} highlight={status === "won" ? guessCount : null} />
     </Modal>
   );
 }
@@ -104,20 +111,20 @@ function Explainer({ word }: { word: Word }) {
   ];
 
   return (
-    <article className="mt-4 rounded-xl border border-line bg-paper p-4">
+    <Card as="article" className="mt-4">
       <div className="flex items-baseline justify-between gap-3">
-        <h3 className="font-mono text-2xl font-bold tracking-widest">{word.word}</h3>
-        <span className="text-xs font-semibold tracking-wide text-accent uppercase">{word.category}</span>
+        <h3 className="font-display text-h2 tracking-widest">{word.word}</h3>
+        <span className="text-caption text-muted">{word.category}</span>
       </div>
       <dl className="mt-3 space-y-3">
         {parts.map((part) => (
           <div key={part.title}>
-            <dt className="text-xs font-semibold tracking-wide text-ink/50 uppercase">{part.title}</dt>
-            <dd className="mt-0.5 text-sm leading-relaxed">{part.body}</dd>
+            <dt className="text-caption text-muted">{part.title}</dt>
+            <dd className="text-small">{part.body}</dd>
           </div>
         ))}
       </dl>
-    </article>
+    </Card>
   );
 }
 
@@ -128,35 +135,35 @@ type StatsPanelProps = {
   highlight: number | null;
 };
 
-function StatsPanel({ stats, puzzleNumber, highlight }: StatsPanelProps) {
+export function StatsPanel({ stats, puzzleNumber, highlight }: StatsPanelProps) {
   const figures = [
     { label: "Played", value: stats.played },
     { label: "Win %", value: getWinPercent(stats) },
     { label: "Streak", value: getCurrentStreak(stats, puzzleNumber) },
-    { label: "Best streak", value: stats.maxStreak },
+    { label: "Best", value: stats.maxStreak },
   ];
   const mostWins = Math.max(1, ...stats.distribution);
 
   return (
-    <section aria-label="Statistics" className="mt-5">
+    <Card as="section" aria-label="Statistics" className="mt-4">
       <dl className="grid grid-cols-4 gap-2 text-center">
         {figures.map((figure) => (
           <div key={figure.label} className="flex flex-col-reverse">
-            <dt className="text-[0.68rem] leading-tight text-ink/60">{figure.label}</dt>
-            <dd className="text-2xl font-bold tabular-nums">{figure.value}</dd>
+            <dt className="text-caption text-muted">{figure.label}</dt>
+            <dd className="font-display text-h1">{figure.value}</dd>
           </div>
         ))}
       </dl>
 
-      <h3 className="mt-4 text-xs font-semibold tracking-wide text-ink/50 uppercase">Guess distribution</h3>
+      <h3 className="mt-4 text-caption text-muted">Guess distribution</h3>
       <ol className="mt-2 space-y-1">
-        {stats.distribution.slice(0, MAX_GUESSES).map((count, index) => {
+        {stats.distribution.map((count, index) => {
           const isToday = highlight === index + 1;
           return (
-            <li key={index} className="flex items-center gap-2 text-sm">
-              <span className="w-3 font-mono text-ink/60">{index + 1}</span>
+            <li key={index} className="flex items-center gap-2 text-caption">
+              <span className="w-3 text-muted tabular-nums">{index + 1}</span>
               <span
-                className={`min-w-6 rounded px-1.5 py-0.5 text-right font-mono text-xs font-semibold tabular-nums ${isToday ? "bg-correct text-on-hit" : "bg-key text-ink"}`}
+                className={`min-w-6 rounded-key px-2 py-0.5 text-right tabular-nums ${isToday ? "bg-tile-correct text-on-hit" : "bg-surface-2 text-text"}`}
                 style={{ width: `${(count / mostWins) * 100}%` }}
                 aria-label={`${count} ${count === 1 ? "win" : "wins"} in ${index + 1}`}
               >
@@ -166,6 +173,6 @@ function StatsPanel({ stats, puzzleNumber, highlight }: StatsPanelProps) {
           );
         })}
       </ol>
-    </section>
+    </Card>
   );
 }

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { SHARE_EMOJI_HIGH_CONTRAST } from "@/lib/config";
 import { scoreGuess } from "@/lib/game";
 import { buildShareText } from "@/lib/share";
 
@@ -29,6 +30,11 @@ describe("buildShareText", () => {
   it("adapts the grid width to the word length", () => {
     const text = buildShareText(3, results(["MOAT"], "MOAT"), 0);
     expect(text.split("\n")[3]).toBe("🟩🟩🟩🟩");
+  });
+
+  it("can use the high-contrast emoji", () => {
+    const text = buildShareText(12, results(["TAXIS", "PIVOT"], "PIVOT"), 0, 6, SHARE_EMOJI_HIGH_CONTRAST);
+    expect(text.split("\n").slice(3)).toEqual(["🟦⬛⬛🟦⬛", "🟧🟧🟧🟧🟧"]);
   });
 
   it("never leaks the letters", () => {

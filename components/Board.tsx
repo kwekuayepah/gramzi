@@ -1,9 +1,6 @@
 import type { LetterState, RevealedLetter } from "@/lib/types";
 import { Row } from "./Row";
 
-/** Widest a single tile is allowed to grow, in rem. */
-const MAX_TILE_REM = 3.75;
-
 type BoardProps = {
   wordLength: number;
   maxGuesses: number;
@@ -18,6 +15,11 @@ type BoardProps = {
   celebrate: boolean;
 };
 
+/**
+ * The grid of guesses. It fills whatever space its parent leaves and picks
+ * the largest tile that fits; the sizing rules are the `board` class in
+ * app/globals.css.
+ */
 export function Board({
   wordLength,
   maxGuesses,
@@ -30,38 +32,40 @@ export function Board({
   celebrate,
 }: BoardProps) {
   return (
-    <div
-      className="mx-auto grid w-full gap-1.5"
-      style={{ maxWidth: `${wordLength * MAX_TILE_REM}rem` }}
-      aria-label="Game board"
-    >
-      {Array.from({ length: maxGuesses }, (_, rowIndex) => {
-        if (rowIndex < guesses.length) {
+    <div className="board-area flex min-h-0 flex-1 items-center">
+      <div
+        className="board"
+        style={{ "--cols": wordLength, "--rows": maxGuesses } as React.CSSProperties}
+        aria-label="Game board"
+      >
+        {Array.from({ length: maxGuesses }, (_, rowIndex) => {
+          if (rowIndex < guesses.length) {
+            return (
+              <Row
+                key={rowIndex}
+                length={wordLength}
+                letters={guesses[rowIndex]}
+                result={results[rowIndex]}
+                celebrate={celebrate && rowIndex === guesses.length - 1}
+              />
+            );
+          }
+
+          const isActive = isPlaying && rowIndex === guesses.length;
+          if (!isActive) return <Row key={rowIndex} length={wordLength} letters="" />;
+
           return (
             <Row
-              key={rowIndex}
+              // A new key restarts the shake animation on every rejected guess.
+              key={`active-${rejectedCount}`}
               length={wordLength}
-              letters={guesses[rowIndex]}
-              result={results[rowIndex]}
-              celebrate={celebrate && rowIndex === guesses.length - 1}
+              letters={currentGuess}
+              ghost={revealedLetter}
+              shake={rejectedCount > 0}
             />
           );
-        }
-
-        const isActive = isPlaying && rowIndex === guesses.length;
-        if (!isActive) return <Row key={rowIndex} length={wordLength} letters="" />;
-
-        return (
-          <Row
-            // A new key restarts the shake animation on every rejected guess.
-            key={`active-${rejectedCount}`}
-            length={wordLength}
-            letters={currentGuess}
-            ghost={revealedLetter}
-            shake={rejectedCount > 0}
-          />
-        );
-      })}
+        })}
+      </div>
     </div>
   );
 }

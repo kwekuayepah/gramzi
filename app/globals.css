@@ -1,58 +1,170 @@
 @import "tailwindcss";
 
 /*
- * Colour tokens. Light is the default; dark follows the device setting.
- * The --brand-* values come from lib/brand.ts (set on <html> in app/layout.tsx).
- * Only the UI neutrals that are not part of the brand are defined here.
+ * GRAMZI THEME: the single source of truth for colour, type, shape and motion.
+ *
+ * 1. Raw values live in the :root block below. Change a colour there, once.
+ * 2. The @theme blocks turn them into Tailwind classes (bg-surface, text-muted,
+ *    rounded-card, font-display, ...). Tailwind's own default palette, fonts,
+ *    sizes and radii are switched off, so only these tokens exist.
+ * 3. The @utility blocks at the bottom define the game's semantic pieces
+ *    (tile-correct, key-unused, ...).
+ *
+ * lib/brand.ts repeats the few brand values that generated images need.
+ * tests/theme.test.ts fails if the two ever drift apart.
  */
+
 :root {
-  --paper: #f7f5f0;
-  --surface: #ffffff;
-  --ink: var(--brand-ink);
-  --line: #d9d5cb;
-  --key: #e6e2d8;
-  --accent: #4f46e5;
-  --correct: var(--brand-green);
-  --present: var(--brand-yellow);
-  --absent: var(--brand-tile);
-  /* Text on a neutral tile, and text on a green or yellow one. */
-  --on-tile: var(--brand-white);
-  --on-hit: var(--brand-ink);
+  /* Follow the device by default. data-theme on <html> overrides it (see below). */
+  color-scheme: light dark;
+
+  /* ---- Brand: the same in both modes ---- */
+  --ink: #111418;
+  --green: #2bb673;
+  --yellow: #f5c542;
+  --tile: #2c3038;
+  --white: #ffffff;
+
+  /* ---- Game states ---- */
+  --tile-correct: var(--green);
+  --tile-present: var(--yellow);
+  /* --tile-absent differs by mode, so it sits with the surfaces below. */
+  /* Text on green or yellow is always ink, never white. */
+  --on-hit: var(--ink);
+  --on-absent: var(--white);
+
+  /* ---- Derived ---- */
+  --green-hover: color-mix(in srgb, var(--green) 92%, black);
+  --backdrop: color-mix(in srgb, var(--ink) 55%, transparent);
+  --shadow-color: color-mix(in srgb, var(--ink) 18%, transparent);
+
+  /* ---- Board geometry ---- */
+  --tile-gap: 6px;
+  /* Short words would otherwise get huge tiles inside the board's max width. */
+  --tile-max: 64px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: var(--brand-ink);
-    --surface: #1b1e25;
-    --ink: #eceef2;
-    --line: #3a3f4a;
-    --key: #3d424d;
-    --accent: #8b85ff;
-  }
+/*
+ * Surfaces and text: light-dark(light value, dark value).
+ * Declared for [data-theme] as well as the page, so a themed region inside
+ * the page (the styleguide shows light and dark side by side) resolves its own.
+ */
+:root,
+[data-theme] {
+  --bg: light-dark(#f8f4ec, #111418);
+  --surface: light-dark(#fffdf8, #1a1e24);
+  --surface-2: light-dark(#f1ece2, #22262d);
+  --border: light-dark(#e7e1d5, #2c3038);
+  --border-strong: light-dark(#cfc7b8, #4a505a);
+  --text: light-dark(#111418, #f4f4f1);
+  --text-muted: light-dark(#5e5a52, #a3a9b3);
+  /* Green that stays readable as text on paper. Never use --green for text on light. */
+  --link: light-dark(#177447, #2bb673);
+  --error: light-dark(#c62f3a, #ff6b6b);
+  --tile-absent: light-dark(#5f646c, #2c3038);
 }
 
+/* An explicit choice from ThemeToggle. Works on any element, not just <html>. */
+[data-theme="light"] {
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/* Colourblind-friendly game colours. Letters stay ink. */
+[data-contrast="high"] {
+  --tile-correct: #f5793a;
+  --tile-present: #85c0f9;
+}
+
+/* ---------- Tailwind mapping: colours (they point at the variables above) ---------- */
 @theme inline {
-  --color-paper: var(--paper);
-  --color-surface: var(--surface);
+  --color-*: initial;
+  --color-transparent: transparent;
   --color-ink: var(--ink);
-  --color-line: var(--line);
-  --color-key: var(--key);
-  --color-accent: var(--accent);
-  --color-correct: var(--correct);
-  --color-present: var(--present);
-  --color-absent: var(--absent);
-  --color-on-tile: var(--on-tile);
+  --color-green: var(--green);
+  --color-green-hover: var(--green-hover);
+  --color-yellow: var(--yellow);
+  --color-brand-tile: var(--tile);
+  --color-white: var(--white);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-text: var(--text);
+  --color-muted: var(--text-muted);
+  --color-link: var(--link);
+  --color-error: var(--error);
+  --color-tile-correct: var(--tile-correct);
+  --color-tile-present: var(--tile-present);
+  --color-tile-absent: var(--tile-absent);
   --color-on-hit: var(--on-hit);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-on-absent: var(--on-absent);
+  --color-backdrop: var(--backdrop);
 
-  --animate-pop: pop 0.1s ease-out;
-  --animate-shake: shake 0.4s ease-in-out;
-  --animate-rise: rise 0.25s ease-out backwards;
-  --animate-appear: appear 0.2s ease-out backwards;
+  /* next/font provides the two font variables (see app/layout.tsx). */
+  --font-*: initial;
+  --font-display: var(--font-space-grotesk), "Space Grotesk", system-ui, sans-serif;
+  --font-body: var(--font-inter), "Inter", system-ui, sans-serif;
 }
 
-/* Tile flip and winning hop. Timings are set from lib/config.ts (ANIMATION). */
+/* ---------- Tailwind mapping: type, shape, size, motion ---------- */
+@theme {
+  /* Type scale: size / line height / weight. Nothing is smaller than 13px. */
+  --text-*: initial;
+  --text-display: 40px;
+  --text-display--line-height: 1.05;
+  --text-display--font-weight: 700;
+  --text-h1: 28px;
+  --text-h1--line-height: 1.15;
+  --text-h1--font-weight: 700;
+  --text-h2: 20px;
+  --text-h2--line-height: 1.25;
+  --text-h2--font-weight: 700;
+  --text-body: 16px;
+  --text-body--line-height: 1.55;
+  --text-body--font-weight: 400;
+  --text-small: 14px;
+  --text-small--line-height: 1.5;
+  --text-small--font-weight: 400;
+  --text-caption: 13px;
+  --text-caption--line-height: 1.4;
+  --text-caption--font-weight: 500;
+  --text-tile: clamp(24px, 7vw, 32px);
+  --text-tile--line-height: 1;
+  --text-tile--font-weight: 700;
+
+  /* Radius. (The app icon's 22% lives in lib/brand.ts, where it is drawn.) */
+  --radius-*: initial;
+  --radius-tile: 6px;
+  --radius-key: 6px;
+  --radius-button: 10px;
+  --radius-card: 14px;
+  --radius-modal: 18px;
+
+  /* Widths: max-w-game, max-w-page, max-w-board. */
+  --container-*: initial;
+  --container-board: 360px;
+  --container-game: 480px;
+  --container-page: 720px;
+
+  /* Spacing runs on Tailwind's 4px base: use steps 1, 2, 3, 4, 6, 8 and 12. */
+
+  /* The one shadow on the site, for modals only. */
+  --shadow-*: initial;
+  --shadow-modal: 0 12px 32px var(--shadow-color);
+
+  /* Motion. The tile flip and win bounce are timed from lib/config.ts (ANIMATION). */
+  --animate-*: initial;
+  --animate-pop: pop 80ms ease-out;
+  --animate-shake: shake 300ms ease-in-out;
+  --animate-rise: rise 320ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  --animate-appear: appear 200ms ease-out backwards;
+  --animate-toast: toast 1500ms ease-out forwards;
+}
+
 @keyframes reveal {
   from {
     transform: rotateX(90deg);
@@ -67,37 +179,34 @@
     transform: translateY(0);
   }
   35% {
-    transform: translateY(-38%);
+    transform: translateY(-30%);
   }
   60% {
     transform: translateY(0);
   }
   78% {
-    transform: translateY(-10%);
+    transform: translateY(-8%);
   }
 }
 @keyframes pop {
-  from {
-    transform: scale(0.9);
-  }
-  to {
-    transform: scale(1);
+  50% {
+    transform: scale(1.06);
   }
 }
 @keyframes shake {
   20%,
   60% {
-    transform: translateX(-6px);
+    transform: translateX(-5px);
   }
   40%,
   80% {
-    transform: translateX(6px);
+    transform: translateX(5px);
   }
 }
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(24px);
   }
   to {
     opacity: 1;
@@ -115,13 +224,44 @@
     visibility: visible;
   }
 }
+@keyframes toast {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  12%,
+  80% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+  }
+}
 
-body {
-  background: var(--paper);
-  color: var(--ink);
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
-  /* Stops the page bouncing or zooming while tapping keys quickly. */
-  overscroll-behavior: none;
+/* ---------- Base ---------- */
+/* In Tailwind's base layer, so a utility class on an element can still override these. */
+@layer base {
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    /* Stops the page bouncing or zooming while tapping keys quickly. */
+    overscroll-behavior: none;
+  }
+
+  /* A themed region inside the page takes its own text colour. */
+  [data-theme] {
+    color: var(--text);
+  }
+
+  /* One focus style for every interactive element. */
+  :focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 2px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -131,4 +271,116 @@ body {
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* ---------- Game pieces (use these names in components) ---------- */
+
+/* The area the board may fill. Lets the board size itself from the space left. */
+@utility board-area {
+  container-type: size;
+}
+
+/*
+ * The board picks the largest tile that fits: never wider than the board's
+ * max width, never taller than the space available, never bigger than --tile-max.
+ * Set --cols and --rows on the element.
+ */
+@utility board {
+  --board-width: min(
+    var(--container-board),
+    calc(var(--cols) * var(--tile-max) + (var(--cols) - 1) * var(--tile-gap)),
+    100cqw,
+    calc(
+      (100cqh - (var(--rows) - 1) * var(--tile-gap)) * var(--cols) / var(--rows) + (var(--cols) - 1) *
+        var(--tile-gap)
+    )
+  );
+  --tile-size: calc((var(--board-width) - (var(--cols) - 1) * var(--tile-gap)) / var(--cols));
+  display: grid;
+  gap: var(--tile-gap);
+  width: var(--board-width);
+  margin-inline: auto;
+}
+
+/* One row of tiles. Set --cols on the element. */
+@utility tile-row {
+  display: grid;
+  gap: var(--tile-gap);
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+}
+
+@utility tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  border: 2px solid transparent;
+  border-radius: var(--radius-tile);
+  font-family: var(--font-display);
+  /* Shrinks with the tile when the board is squeezed. */
+  font-size: min(var(--text-tile), calc(var(--tile-size, 100vw) * 0.6));
+  font-weight: var(--text-tile--font-weight);
+  line-height: var(--text-tile--line-height);
+  text-transform: uppercase;
+  user-select: none;
+}
+@utility tile-empty {
+  background: transparent;
+  border-color: var(--border);
+  color: var(--text);
+}
+@utility tile-typed {
+  background: transparent;
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+/* A clue letter the player has not typed over yet. */
+@utility tile-ghost {
+  background: transparent;
+  border-color: var(--border-strong);
+  border-style: dashed;
+  color: var(--text-muted);
+}
+@utility tile-correct {
+  background: var(--tile-correct);
+  border-color: var(--tile-correct);
+  color: var(--on-hit);
+}
+@utility tile-present {
+  background: var(--tile-present);
+  border-color: var(--tile-present);
+  color: var(--on-hit);
+}
+@utility tile-absent {
+  background: var(--tile-absent);
+  border-color: var(--tile-absent);
+  color: var(--on-absent);
+}
+
+@utility key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 56px;
+  border-radius: var(--radius-key);
+  font-weight: 500;
+  text-transform: uppercase;
+  user-select: none;
+  touch-action: manipulation;
+}
+@utility key-unused {
+  background: var(--surface-2);
+  color: var(--text);
+}
+@utility key-correct {
+  background: var(--tile-correct);
+  color: var(--on-hit);
+}
+@utility key-present {
+  background: var(--tile-present);
+  color: var(--on-hit);
+}
+@utility key-absent {
+  background: var(--tile-absent);
+  color: var(--on-absent);
 }

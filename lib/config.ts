@@ -6,6 +6,8 @@ export const MAX_GUESSES = 6;
 
 export const MIN_WORD_LENGTH = 4;
 export const MAX_WORD_LENGTH = 8;
+/** Board width drawn before the page knows today's word. */
+export const PLACEHOLDER_WORD_LENGTH = 5;
 
 /**
  * UTC date (YYYY-MM-DD) of puzzle #1.
@@ -29,6 +31,8 @@ export const STORAGE_KEYS = {
   game: `gramzi:v${STORAGE_VERSION}:game`,
   stats: `gramzi:v${STORAGE_VERSION}:stats`,
   seenHelp: `gramzi:v${STORAGE_VERSION}:seen-help`,
+  theme: `gramzi:v${STORAGE_VERSION}:theme`,
+  highContrast: `gramzi:v${STORAGE_VERSION}:high-contrast`,
 } as const;
 
 export const KEYBOARD_ROWS = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"] as const;
@@ -39,15 +43,25 @@ export const SHARE_EMOJI = {
   absent: "⬛",
 } as const;
 
+/** Used when the player has high-contrast mode on, to match what they saw. */
+export const SHARE_EMOJI_HIGH_CONTRAST = {
+  correct: "🟧",
+  present: "🟦",
+  absent: "⬛",
+} as const;
+
+/** How long the "Copied" toast stays up. Keep in step with --animate-toast. */
+export const TOAST_MS = 1500;
+
 /** How often an open tab checks whether the UTC day has rolled over. */
 export const DAY_CHECK_INTERVAL_MS = 60_000;
 
 /** Tile animation timings, in milliseconds. The CSS keyframes live in app/globals.css. */
 export const ANIMATION = {
   /** One tile flipping over to show its colour. */
-  revealMs: 450,
+  revealMs: 250,
   /** Gap between one tile starting its flip and the next. */
-  revealStaggerMs: 110,
+  revealStaggerMs: 100,
   /** One tile hopping when the word is solved. */
   bounceMs: 600,
   /** Gap between one tile starting its hop and the next. */
