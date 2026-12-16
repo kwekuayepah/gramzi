@@ -107,18 +107,18 @@ describe("the words shown for a friend", () => {
 
 describe("invite links", () => {
   it("builds a link on whatever address the site is on", () => {
-    expect(buildInviteUrl("pivot_queen", "https://gramzi.vercel.app")).toBe("https://gramzi.vercel.app/?invite=pivot_queen");
+    expect(buildInviteUrl("pivot_queen", "https://gramzi.app")).toBe("https://gramzi.app/?invite=pivot_queen");
     expect(buildInviteUrl("pivot_queen", "http://localhost:3000/")).toBe("http://localhost:3000/?invite=pivot_queen");
   });
 
   it("puts the link at the end of the share message", () => {
-    const text = buildInviteText("pivot_queen", "https://gramzi.vercel.app");
-    expect(text.split("\n").at(-1)).toBe("https://gramzi.vercel.app/?invite=pivot_queen");
+    const text = buildInviteText("pivot_queen", "https://gramzi.app");
+    expect(text.split("\n").at(-1)).toBe("https://gramzi.app/?invite=pivot_queen");
     expect(text).not.toContain("!");
   });
 
   it("reads back what it wrote", () => {
-    const url = new URL(buildInviteUrl("pivot_queen", "https://gramzi.vercel.app"));
+    const url = new URL(buildInviteUrl("pivot_queen", "https://gramzi.app"));
     expect(parseInvite(url.search)).toBe("pivot_queen");
   });
 

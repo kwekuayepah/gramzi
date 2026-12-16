@@ -19,7 +19,7 @@ describe("buildShareText", () => {
         "🟩🟩⬛🟩🟩",
         "🟩🟩🟩🟩🟩",
         "",
-        "https://gramzi.vercel.app",
+        "https://gramzi.app",
       ].join("\n"),
     );
   });
@@ -62,7 +62,7 @@ describe("buildShareText", () => {
       "⬛⬛⬛⬛⬛",
       "🟩🟩🟩🟩🟩",
       "",
-      "https://gramzi.vercel.app",
+      "https://gramzi.app",
     ]);
   });
 

@@ -51,7 +51,7 @@ export function describeStreak(friend: FriendSummary): string {
   return friend.currentStreak > 0 ? `${friend.currentStreak}-day streak` : "No streak";
 }
 
-/** The link a player shares. `origin` is the site address, e.g. https://gramzi.vercel.app */
+/** The link a player shares. `origin` is the site address, e.g. https://gramzi.app */
 export function buildInviteUrl(username: string, origin: string): string {
   return `${origin.replace(/\/+$/, "")}/?${INVITE_PARAM}=${encodeURIComponent(username)}`;
 }

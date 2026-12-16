@@ -23,7 +23,7 @@ function describeClues(cluesUsed: number): string {
  *   🟩🟩⬛🟨⬛
  *   🟩🟩🟩🟩🟩
  *
- *   https://gramzi.vercel.app
+ *   https://gramzi.app
  */
 export function buildShareText(
   puzzleNumber: number,

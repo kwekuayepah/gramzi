@@ -3,7 +3,7 @@
 export const GAME_NAME = "Gramzi";
 
 /** Where the game lives. Used for the link in shared results and for page metadata. */
-export const SITE_URL = "https://gramzi.vercel.app";
+export const SITE_URL = "https://gramzi.app";
 
 export const MAX_GUESSES = 6;
 

@@ -92,7 +92,7 @@ not use either. Access is enforced in `app/actions/account.ts`.
 
 1. In Google Cloud Console, create (or pick) a project, then **APIs & Services →
    OAuth consent screen**: app name Gramzi, your support email, privacy policy
-   `https://gramzi.vercel.app/privacy`. Publish the app, or only listed test users can sign in.
+   `https://gramzi.app/privacy`. Publish the app, or only listed test users can sign in.
 2. **Credentials → Create credentials → OAuth client ID → Web application**.
 3. Authorised JavaScript origins:
    `http://localhost:3000`, `https://gramzi.vercel.app`, `https://gramzi.app`, `https://www.gramzi.app`
@@ -120,7 +120,7 @@ Production only)
 | --- | --- |
 | `DATABASE_URL` | the transaction pooler string (port 6543) |
 | `BETTER_AUTH_SECRET` | a new `openssl rand -base64 32` (not the local one) |
-| `BETTER_AUTH_URL` | `https://gramzi.vercel.app` (change to `https://gramzi.app` when that is the main address) |
+| `BETTER_AUTH_URL` | `https://gramzi.app` |
 | `AUTH_ALLOWED_HOSTS` | `gramzi.vercel.app,gramzi.app,www.gramzi.app` |
 | `GOOGLE_CLIENT_ID` | from step 2 |
 | `GOOGLE_CLIENT_SECRET` | from step 2 |
