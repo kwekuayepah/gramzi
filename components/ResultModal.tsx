@@ -156,7 +156,7 @@ function StatsPanel({ stats, puzzleNumber, highlight }: StatsPanelProps) {
             <li key={index} className="flex items-center gap-2 text-sm">
               <span className="w-3 font-mono text-ink/60">{index + 1}</span>
               <span
-                className={`min-w-6 rounded px-1.5 py-0.5 text-right font-mono text-xs font-semibold tabular-nums ${isToday ? "bg-correct text-on-tile" : "bg-key text-ink"}`}
+                className={`min-w-6 rounded px-1.5 py-0.5 text-right font-mono text-xs font-semibold tabular-nums ${isToday ? "bg-correct text-on-hit" : "bg-key text-ink"}`}
                 style={{ width: `${(count / mostWins) * 100}%` }}
                 aria-label={`${count} ${count === 1 ? "win" : "wins"} in ${index + 1}`}
               >

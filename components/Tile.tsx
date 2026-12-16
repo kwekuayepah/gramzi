@@ -2,8 +2,8 @@ import { ANIMATION } from "@/lib/config";
 import type { LetterState } from "@/lib/types";
 
 const STATE_CLASSES: Record<LetterState, string> = {
-  correct: "bg-correct border-correct text-on-tile",
-  present: "bg-present border-present text-on-tile",
+  correct: "bg-correct border-correct text-on-hit",
+  present: "bg-present border-present text-on-hit",
   absent: "bg-absent border-absent text-on-tile",
 };
 

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { countCluesUsed } from "@/lib/clues";
-import { GAME_NAME, MAX_GUESSES } from "@/lib/config";
+import { MAX_GUESSES } from "@/lib/config";
 import { buildShareText } from "@/lib/share";
 import { getBrowserStorage, hasSeenHelp, markHelpSeen } from "@/lib/storage";
 import { getResultDelayMs } from "@/lib/timing";
@@ -12,7 +12,11 @@ import { Board } from "./Board";
 import { ClueBar } from "./ClueBar";
 import { HowToPlayModal } from "./HowToPlayModal";
 import { Keyboard } from "./Keyboard";
+import { LogoWordmark } from "./LogoWordmark";
 import { ResultModal } from "./ResultModal";
+
+/** Tile size of the wordmark in the header, in pixels. */
+const HEADER_TILE_PX = 26;
 
 /** Works out which puzzle it is, then hands over to the game for that day. */
 export function Game() {
@@ -137,11 +141,10 @@ function Shell({ puzzleNumber, action, children }: ShellProps) {
     <div className="mx-auto flex h-dvh w-full max-w-xl flex-col px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
       <header className="mb-3 flex items-center justify-between border-b border-line pb-3">
         <div>
-          <h1 className="text-2xl leading-none font-extrabold tracking-tight">
-            {GAME_NAME.toLowerCase()}
-            <span className="text-accent">.</span>
+          <h1>
+            <LogoWordmark size={HEADER_TILE_PX} />
           </h1>
-          <p className="mt-1 text-xs text-ink/55 [@media(max-height:620px)]:hidden">
+          <p className="mt-1.5 text-xs text-ink/55 [@media(max-height:620px)]:hidden">
             The daily word game for people who say &ldquo;let&apos;s take this offline&rdquo;
             {puzzleNumber !== undefined && <span> · #{puzzleNumber}</span>}
           </p>

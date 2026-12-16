@@ -5,9 +5,9 @@ const KEY_BASE =
   "flex h-[min(3.25rem,7.2dvh)] items-center justify-center rounded-md font-semibold uppercase select-none touch-manipulation transition-colors active:scale-95";
 
 const STATE_CLASSES: Record<LetterState, string> = {
-  correct: "bg-correct text-on-tile",
-  present: "bg-present text-on-tile",
-  absent: "bg-absent/45 text-ink/55",
+  correct: "bg-correct text-on-hit",
+  present: "bg-present text-on-hit",
+  absent: "bg-absent text-on-tile/45",
 };
 
 const STATE_LABELS: Record<LetterState, string> = {

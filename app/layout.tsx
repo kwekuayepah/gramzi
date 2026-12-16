@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Space_Grotesk } from "next/font/google";
+import { BRAND, BRAND_CSS_VARIABLES } from "@/lib/brand";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -9,6 +10,14 @@ const geistSans = Geist({
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
+  subsets: ["latin"],
+});
+
+// Keep `weight` and `variable` in step with BRAND.font in lib/brand.ts.
+// next/font needs literal values here, so they cannot be read from it.
+const brandFont = Space_Grotesk({
+  variable: "--font-brand",
+  weight: "700",
   subsets: ["latin"],
 });
 
@@ -32,13 +41,18 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#f7f5f0" },
-    { media: "(prefers-color-scheme: dark)", color: "#111318" },
+    { media: "(prefers-color-scheme: dark)", color: BRAND.colors.ink },
   ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
+    <html
+      lang="en"
+      className={`${geistSans.variable} ${geistMono.variable} ${brandFont.variable} antialiased`}
+      // Hands the brand colours to CSS; app/globals.css builds the theme on them.
+      style={BRAND_CSS_VARIABLES}
+    >
       <body>{children}</body>
     </html>
   );
