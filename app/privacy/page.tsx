@@ -62,6 +62,21 @@ export default function PrivacyPage() {
         </section>
 
         <section>
+          <h2 className="font-display text-h2">Friends</h2>
+          <p className="mt-2 text-body">
+            You become friends with someone when one of you opens the other&apos;s invite link and
+            signs in. Friends can see three things about each other: username and display name,
+            current streak, and whether today&apos;s puzzle was solved and in how many guesses.
+            Nobody else can see any of it, and your email address is never shown to anyone. You
+            can remove a friend at any time from the Friends list, which ends it for both of you.
+          </p>
+          <p className="mt-2 text-body">
+            Your invite link contains your username. Anyone who has the link can become your
+            friend, so share it with people you want to play with.
+          </p>
+        </section>
+
+        <section>
           <h2 className="font-display text-h2">What we don&apos;t do</h2>
           <ul className="mt-2 list-disc space-y-2 pl-5 text-body">
             <li>We never sell your data, or give it to advertisers.</li>

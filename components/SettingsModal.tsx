@@ -10,9 +10,16 @@ type SettingsModalProps = {
   account?: Account;
   onSignIn?: () => void;
   onPickUsername?: () => void;
+  onFriends?: () => void;
 };
 
-export function SettingsModal({ onClose, account, onSignIn, onPickUsername }: SettingsModalProps) {
+export function SettingsModal({
+  onClose,
+  account,
+  onSignIn,
+  onPickUsername,
+  onFriends,
+}: SettingsModalProps) {
   return (
     <Modal title="Settings" onClose={onClose}>
       <div className="mt-4 space-y-6">
@@ -31,9 +38,14 @@ export function SettingsModal({ onClose, account, onSignIn, onPickUsername }: Se
           <ContrastToggle />
         </div>
 
-        {account && onSignIn && onPickUsername && (
+        {account && onSignIn && onPickUsername && onFriends && (
           <div className="border-t border-border pt-5">
-            <AccountSettings account={account} onSignIn={onSignIn} onPickUsername={onPickUsername} />
+            <AccountSettings
+              account={account}
+              onSignIn={onSignIn}
+              onPickUsername={onPickUsername}
+              onFriends={onFriends}
+            />
           </div>
         )}
       </div>

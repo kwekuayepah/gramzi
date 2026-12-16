@@ -11,6 +11,8 @@ import { Modal } from "./Modal";
 
 type AuthModalProps = {
   options: AuthOptions;
+  /** Username of the friend whose invite link brought this visitor here, if any. */
+  invitedBy?: string | null;
   onClose: () => void;
   /** "Not now": close, and do not ask again for a while. */
   onNotNow: () => void;
@@ -30,7 +32,7 @@ function explain(error: { status?: number } | null | undefined): string {
 }
 
 /** Sign in or sign up: the two are the same step. Never required to play. */
-export function AuthModal({ options, onClose, onNotNow }: AuthModalProps) {
+export function AuthModal({ options, invitedBy, onClose, onNotNow }: AuthModalProps) {
   const [step, setStep] = useState<Step>("idle");
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -87,9 +89,11 @@ export function AuthModal({ options, onClose, onNotNow }: AuthModalProps) {
   }
 
   return (
-    <Modal title="Save your streak" onClose={onClose}>
+    <Modal title={invitedBy ? "Join your friend" : "Save your streak"} onClose={onClose}>
       <p className="mt-3 text-body">
-        Save your streak and play with friends. Your progress so far comes with you.
+        {invitedBy
+          ? `Sign in to connect with @${invitedBy}. Your progress so far comes with you.`
+          : "Save your streak and play with friends. Your progress so far comes with you."}
       </p>
 
       <div className="mt-5 space-y-5">

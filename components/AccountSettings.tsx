@@ -10,10 +10,11 @@ type AccountSettingsProps = {
   account: Account;
   onSignIn: () => void;
   onPickUsername: () => void;
+  onFriends: () => void;
 };
 
 /** The account part of Settings: who is signed in, sign out, delete. */
-export function AccountSettings({ account, onSignIn, onPickUsername }: AccountSettingsProps) {
+export function AccountSettings({ account, onSignIn, onPickUsername, onFriends }: AccountSettingsProps) {
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -105,6 +106,11 @@ export function AccountSettings({ account, onSignIn, onPickUsername }: AccountSe
         </div>
       ) : (
         <div className="mt-4 space-y-3">
+          {profile && (
+            <Button variant="secondary" onClick={onFriends} disabled={account.leaving}>
+              Friends
+            </Button>
+          )}
           <Button variant="secondary" onClick={signOut} disabled={account.leaving}>
             {account.leaving ? "Signing out…" : "Sign out"}
           </Button>

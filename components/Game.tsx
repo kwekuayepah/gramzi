@@ -29,6 +29,7 @@ import { Board } from "./Board";
 import { IconButton, TextLink } from "./Button";
 import { ClueBar } from "./ClueBar";
 import { FinishedBar } from "./FinishedBar";
+import { FriendsModal } from "./FriendsModal";
 import { HowToPlayModal } from "./HowToPlayModal";
 import { SettingsIcon, StatsIcon } from "./icons";
 import { Keyboard } from "./Keyboard";
@@ -83,7 +84,7 @@ export function Game({ auth }: GameProps) {
 function noop() {}
 
 /** Which modal the player has opened. `null` leaves it to the game. */
-type Panel = "help" | "stats" | "settings" | "auth" | "username" | "none" | null;
+type Panel = "help" | "stats" | "settings" | "auth" | "username" | "friends" | "none" | null;
 
 function DailyGame({ puzzleNumber, auth }: { puzzleNumber: number; auth: AuthOptions }) {
   // First-time visitors get the rules. Safe to read storage here: this
@@ -119,8 +120,12 @@ function DailyGame({ puzzleNumber, auth }: { puzzleNumber: number; auth: AuthOpt
     account.status === "guest"
       ? summarizeDeviceStats(game.stats, puzzleNumber)
       : computeStats(account.history, puzzleNumber);
+  // After a win, or after any finished game for someone a friend invited.
   const offerSignUp =
-    auth.enabled && account.status === "guest" && game.status === "won" && !signUpSnoozed;
+    auth.enabled &&
+    account.status === "guest" &&
+    !signUpSnoozed &&
+    (game.status === "won" || (!isPlaying && account.invitedBy !== null));
 
   function closePanel() {
     if (panel === "help") markHelpSeen(getBrowserStorage());
@@ -206,9 +211,15 @@ function DailyGame({ puzzleNumber, auth }: { puzzleNumber: number; auth: AuthOpt
           account={auth.enabled ? account : undefined}
           onSignIn={() => setPanel("auth")}
           onPickUsername={() => setPanel("username")}
+          onFriends={() => setPanel("friends")}
         />
       )}
-      {openPanel === "auth" && <AuthModal options={auth} onClose={closePanel} onNotNow={notNow} />}
+      {openPanel === "auth" && (
+        <AuthModal options={auth} invitedBy={account.invitedBy} onClose={closePanel} onNotNow={notNow} />
+      )}
+      {openPanel === "friends" && account.profile && (
+        <FriendsModal username={account.profile.username} onClose={closePanel} />
+      )}
       {openPanel === "username" && (
         <UsernameModal
           onClose={closePanel}
@@ -240,7 +251,18 @@ function DailyGame({ puzzleNumber, auth }: { puzzleNumber: number; auth: AuthOpt
           }
           onClose={closePanel}
         >
-          {offerSignUp && <SignUpPrompt onSignUp={() => setPanel("auth")} onNotNow={notNow} />}
+          {offerSignUp && (
+            <SignUpPrompt
+              invitedBy={account.invitedBy}
+              onSignUp={() => setPanel("auth")}
+              onNotNow={notNow}
+            />
+          )}
+          {!isPlaying && account.profile && (
+            <p className="mt-4 text-center">
+              <TextLink onClick={() => setPanel("friends")}>See how your friends did</TextLink>
+            </p>
+          )}
         </ResultModal>
       )}
     </Shell>
