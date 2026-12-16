@@ -43,46 +43,73 @@
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 
-  --animate-reveal: reveal 0.45s ease-out backwards;
   --animate-pop: pop 0.1s ease-out;
   --animate-shake: shake 0.4s ease-in-out;
-  --animate-rise: rise 0.25s ease-out;
+  --animate-rise: rise 0.25s ease-out backwards;
+  --animate-appear: appear 0.2s ease-out backwards;
+}
 
-  @keyframes reveal {
-    from {
-      transform: rotateX(90deg);
-    }
-    to {
-      transform: rotateX(0);
-    }
+/* Tile flip and winning hop. Timings are set from lib/config.ts (ANIMATION). */
+@keyframes reveal {
+  from {
+    transform: rotateX(90deg);
   }
-  @keyframes pop {
-    from {
-      transform: scale(0.9);
-    }
-    to {
-      transform: scale(1);
-    }
+  to {
+    transform: rotateX(0);
   }
-  @keyframes shake {
-    20%,
-    60% {
-      transform: translateX(-6px);
-    }
-    40%,
-    80% {
-      transform: translateX(6px);
-    }
+}
+@keyframes tile-bounce {
+  0%,
+  100% {
+    transform: translateY(0);
   }
-  @keyframes rise {
-    from {
-      opacity: 0;
-      transform: translateY(16px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
+  35% {
+    transform: translateY(-38%);
+  }
+  60% {
+    transform: translateY(0);
+  }
+  78% {
+    transform: translateY(-10%);
+  }
+}
+@keyframes pop {
+  from {
+    transform: scale(0.9);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes shake {
+  20%,
+  60% {
+    transform: translateX(-6px);
+  }
+  40%,
+  80% {
+    transform: translateX(6px);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+/* Hidden (and unclickable) during any delay, then fades in. */
+@keyframes appear {
+  from {
+    opacity: 0;
+    visibility: hidden;
+  }
+  to {
+    opacity: 1;
+    visibility: visible;
   }
 }
 

@@ -5,6 +5,7 @@ import { countCluesUsed } from "@/lib/clues";
 import { GAME_NAME, MAX_GUESSES } from "@/lib/config";
 import { buildShareText } from "@/lib/share";
 import { getBrowserStorage, hasSeenHelp, markHelpSeen } from "@/lib/storage";
+import { getResultDelayMs } from "@/lib/timing";
 import { useGame } from "@/hooks/useGame";
 import { usePuzzleNumber } from "@/hooks/usePuzzleNumber";
 import { Board } from "./Board";
@@ -87,6 +88,7 @@ function DailyGame({ puzzleNumber }: { puzzleNumber: number }) {
           isPlaying={isPlaying}
           revealedLetter={game.clues.revealedLetter}
           rejectedCount={game.rejectedCount}
+          celebrate={game.finishedJustNow && game.status === "won"}
         />
         <p role="status" className="mt-2 min-h-5 text-center text-sm font-medium text-ink/70">
           {statusLine}
@@ -110,6 +112,12 @@ function DailyGame({ puzzleNumber }: { puzzleNumber: number }) {
           guessCount={game.guesses.length}
           stats={game.stats}
           shareText={buildShareText(puzzleNumber, game.results, countCluesUsed(game.guesses.length))}
+          // Only hold back the modal that opens by itself right after the last guess.
+          delayMs={
+            game.finishedJustNow && modalChoice === null
+              ? getResultDelayMs(wordLength, game.status === "won")
+              : 0
+          }
           onClose={() => setModalChoice(false)}
         />
       )}

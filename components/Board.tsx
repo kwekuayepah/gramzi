@@ -14,6 +14,8 @@ type BoardProps = {
   revealedLetter: RevealedLetter | null;
   /** Goes up by one each time a guess is rejected, to replay the shake. */
   rejectedCount: number;
+  /** True when the player has just solved it: the last row does a victory hop. */
+  celebrate: boolean;
 };
 
 export function Board({
@@ -25,6 +27,7 @@ export function Board({
   isPlaying,
   revealedLetter,
   rejectedCount,
+  celebrate,
 }: BoardProps) {
   return (
     <div
@@ -40,6 +43,7 @@ export function Board({
               length={wordLength}
               letters={guesses[rowIndex]}
               result={results[rowIndex]}
+              celebrate={celebrate && rowIndex === guesses.length - 1}
             />
           );
         }

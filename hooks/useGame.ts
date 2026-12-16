@@ -32,6 +32,8 @@ export function useGame(puzzleNumber: number, paused: boolean) {
   const [currentGuess, setCurrentGuess] = useState("");
   const [rejectedCount, setRejectedCount] = useState(0);
   const [showLengthHint, setShowLengthHint] = useState(false);
+  // False when a finished game was loaded from storage: no need to replay the ending.
+  const [finishedJustNow, setFinishedJustNow] = useState(false);
 
   const status = getGameStatus(guesses, answer, MAX_GUESSES);
   const canType = status === "playing" && !paused;
@@ -66,6 +68,7 @@ export function useGame(puzzleNumber: number, paused: boolean) {
     if (nextStatus !== "playing") {
       const nextStats = recordResult(stats, puzzleNumber, nextStatus === "won", nextGuesses.length);
       setStats(nextStats);
+      setFinishedJustNow(true);
       saveStats(storage, nextStats);
     }
   }
@@ -102,6 +105,7 @@ export function useGame(puzzleNumber: number, paused: boolean) {
     keyboardState: getKeyboardState(guesses, answer),
     rejectedCount,
     showLengthHint,
+    finishedJustNow,
     addLetter,
     removeLetter,
     submitGuess,

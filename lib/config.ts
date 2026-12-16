@@ -41,3 +41,17 @@ export const SHARE_EMOJI = {
 
 /** How often an open tab checks whether the UTC day has rolled over. */
 export const DAY_CHECK_INTERVAL_MS = 60_000;
+
+/** Tile animation timings, in milliseconds. The CSS keyframes live in app/globals.css. */
+export const ANIMATION = {
+  /** One tile flipping over to show its colour. */
+  revealMs: 450,
+  /** Gap between one tile starting its flip and the next. */
+  revealStaggerMs: 110,
+  /** One tile hopping when the word is solved. */
+  bounceMs: 600,
+  /** Gap between one tile starting its hop and the next. */
+  bounceStaggerMs: 90,
+  /** Breather between the last animation and the result appearing. */
+  resultPauseMs: 350,
+} as const;

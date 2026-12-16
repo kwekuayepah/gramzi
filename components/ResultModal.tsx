@@ -25,6 +25,8 @@ type ResultModalProps = {
   guessCount: number;
   stats: Stats;
   shareText: string;
+  /** Wait this long before appearing, so the board can finish animating. */
+  delayMs?: number;
   onClose: () => void;
 };
 
@@ -37,6 +39,7 @@ export function ResultModal({
   guessCount,
   stats,
   shareText,
+  delayMs,
   onClose,
 }: ResultModalProps) {
   const [copyState, setCopyState] = useState<CopyState>("idle");
@@ -58,7 +61,7 @@ export function ResultModal({
       : LOSS_LINE;
 
   return (
-    <Modal eyebrow={`${GAME_NAME} #${puzzleNumber}`} title={headline} onClose={onClose}>
+    <Modal eyebrow={`${GAME_NAME} #${puzzleNumber}`} title={headline} delayMs={delayMs} onClose={onClose}>
         {finished && <Explainer word={word} />}
 
         <StatsPanel stats={stats} puzzleNumber={puzzleNumber} highlight={status === "won" ? guessCount : null} />

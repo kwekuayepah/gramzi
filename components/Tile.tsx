@@ -1,7 +1,5 @@
+import { ANIMATION } from "@/lib/config";
 import type { LetterState } from "@/lib/types";
-
-/** Gap between one tile starting its flip and the next, in milliseconds. */
-const REVEAL_STAGGER_MS = 110;
 
 const STATE_CLASSES: Record<LetterState, string> = {
   correct: "bg-correct border-correct text-on-tile",
@@ -23,12 +21,21 @@ type TileProps = {
   ghost?: boolean;
   /** Position in the row, used to stagger the reveal. */
   index: number;
+  /** Set on a winning row: when this tile should hop, counted from the guess. */
+  bounceDelayMs?: number;
 };
 
-export function Tile({ letter, state, ghost = false, index }: TileProps) {
+/** Flip to show the colour; on a win, hop once the whole row has flipped. */
+function revealAnimation(index: number, bounceDelayMs?: number): string {
+  const flip = `reveal ${ANIMATION.revealMs}ms ease-out ${index * ANIMATION.revealStaggerMs}ms backwards`;
+  if (bounceDelayMs === undefined) return flip;
+  return `${flip}, tile-bounce ${ANIMATION.bounceMs}ms ease-in-out ${bounceDelayMs}ms`;
+}
+
+export function Tile({ letter, state, ghost = false, index, bounceDelayMs }: TileProps) {
   const filled = letter !== "" && !ghost;
   const look = state
-    ? `${STATE_CLASSES[state]} animate-reveal`
+    ? STATE_CLASSES[state]
     : filled
       ? "border-ink/50 text-ink animate-pop"
       : ghost
@@ -45,7 +52,7 @@ export function Tile({ letter, state, ghost = false, index }: TileProps) {
     <div
       role="img"
       aria-label={label}
-      style={state ? { animationDelay: `${index * REVEAL_STAGGER_MS}ms` } : undefined}
+      style={state ? { animation: revealAnimation(index, bounceDelayMs) } : undefined}
       className={`flex aspect-square w-full items-center justify-center rounded-md border-2 font-mono text-[clamp(1.1rem,5.5vw,1.9rem)] font-bold uppercase leading-none select-none ${look}`}
     >
       {letter}

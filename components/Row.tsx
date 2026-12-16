@@ -1,3 +1,4 @@
+import { getBounceDelayMs } from "@/lib/timing";
 import type { LetterState, RevealedLetter } from "@/lib/types";
 import { Tile } from "./Tile";
 
@@ -11,9 +12,11 @@ type RowProps = {
   ghost?: RevealedLetter | null;
   /** Plays the "that guess isn't valid" shake. */
   shake?: boolean;
+  /** Plays the winning hop after the tiles have flipped. */
+  celebrate?: boolean;
 };
 
-export function Row({ length, letters, result, ghost, shake = false }: RowProps) {
+export function Row({ length, letters, result, ghost, shake = false, celebrate = false }: RowProps) {
   return (
     <div
       className={`grid gap-1.5 ${shake ? "animate-shake" : ""}`}
@@ -29,6 +32,7 @@ export function Row({ length, letters, result, ghost, shake = false }: RowProps)
             letter={showGhost ? ghost.letter : typed}
             state={result?.[index]}
             ghost={showGhost}
+            bounceDelayMs={celebrate ? getBounceDelayMs(length, index) : undefined}
           />
         );
       })}
