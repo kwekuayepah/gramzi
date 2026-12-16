@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { GAME_NAME, MAX_GUESSES, TOAST_MS } from "@/lib/config";
+import { deliverShare } from "@/lib/share";
 import { getCurrentStreak, getWinPercent } from "@/lib/stats";
 import type { GameStatus, Stats, Word } from "@/lib/types";
 import { Button } from "./Button";
@@ -41,14 +42,21 @@ export function ResultModal({
   const [copyState, setCopyState] = useState<CopyState>("idle");
   const finished = status !== "playing";
 
-  async function copyResult() {
-    try {
-      await navigator.clipboard.writeText(shareText);
+  async function shareResult() {
+    // Wrapped so the browser functions keep their `this`, and are only passed
+    // on where the browser actually has them.
+    const outcome = await deliverShare(shareText, {
+      share: typeof navigator.share === "function" ? (data) => navigator.share(data) : undefined,
+      copy: navigator.clipboard ? (text) => navigator.clipboard.writeText(text) : undefined,
+    });
+
+    if (outcome === "copied") {
       setCopyState("copied");
       window.setTimeout(() => setCopyState("idle"), TOAST_MS);
-    } catch {
+    } else if (outcome === "failed") {
       setCopyState("failed");
     }
+    // "shared" and "cancelled" need nothing: the share sheet was its own feedback.
   }
 
   const summary =
@@ -79,11 +87,11 @@ export function ResultModal({
               Copied
             </p>
           )}
-          <Button onClick={copyResult}>Share result</Button>
+          <Button onClick={shareResult}>Share result</Button>
           {copyState === "failed" && (
             <div className="mt-3">
               <p className="text-small text-muted">
-                Your browser blocked the copy. Select the text below and copy it yourself.
+                Sharing was blocked. Select the text below and copy it yourself.
               </p>
               <textarea
                 readOnly

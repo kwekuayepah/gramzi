@@ -1,7 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { SHARE_EMOJI_HIGH_CONTRAST, SITE_URL } from "@/lib/config";
 import { scoreGuess } from "@/lib/game";
-import { buildShareText } from "@/lib/share";
+import { buildShareText, deliverShare } from "@/lib/share";
 
 function results(guesses: string[], answer: string) {
   return guesses.map((guess) => scoreGuess(guess, answer));
@@ -63,5 +63,48 @@ describe("buildShareText", () => {
   it("never leaks the letters", () => {
     const text = buildShareText(12, results(["TAXIS", "PIVOT"], "PIVOT"), 0);
     expect(text).not.toMatch(/PIVOT|TAXIS/);
+  });
+});
+
+describe("deliverShare", () => {
+  const abort = Object.assign(new Error("cancelled"), { name: "AbortError" });
+
+  it("uses the native share sheet when there is one", async () => {
+    const share = vi.fn().mockResolvedValue(undefined);
+    const copy = vi.fn().mockResolvedValue(undefined);
+    expect(await deliverShare("result", { share, copy })).toBe("shared");
+    expect(share).toHaveBeenCalledWith({ text: "result" });
+    expect(copy).not.toHaveBeenCalled();
+  });
+
+  it("does nothing more when the player cancels the share sheet", async () => {
+    const share = vi.fn().mockRejectedValue(abort);
+    const copy = vi.fn().mockResolvedValue(undefined);
+    expect(await deliverShare("result", { share, copy })).toBe("cancelled");
+    expect(copy).not.toHaveBeenCalled();
+  });
+
+  it("falls back to the clipboard when the share sheet fails", async () => {
+    const share = vi.fn().mockRejectedValue(new Error("not allowed"));
+    const copy = vi.fn().mockResolvedValue(undefined);
+    expect(await deliverShare("result", { share, copy })).toBe("copied");
+    expect(copy).toHaveBeenCalledWith("result");
+  });
+
+  it("copies to the clipboard when there is no share sheet", async () => {
+    const copy = vi.fn().mockResolvedValue(undefined);
+    expect(await deliverShare("result", { copy })).toBe("copied");
+  });
+
+  it("reports failure when the clipboard is blocked or missing", async () => {
+    const copy = vi.fn().mockRejectedValue(new Error("blocked"));
+    expect(await deliverShare("result", { copy })).toBe("failed");
+    expect(await deliverShare("result", {})).toBe("failed");
+  });
+
+  it("reports failure when both the share sheet and the clipboard fail", async () => {
+    const share = vi.fn().mockRejectedValue(new Error("not allowed"));
+    const copy = vi.fn().mockRejectedValue(new Error("blocked"));
+    expect(await deliverShare("result", { share, copy })).toBe("failed");
   });
 });
