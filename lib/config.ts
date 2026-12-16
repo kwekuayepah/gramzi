@@ -42,6 +42,8 @@ export const STORAGE_KEYS = {
   accountHint: `gramzi:v${STORAGE_VERSION}:account-hint`,
   /** When the player last said "Not now" to signing up (milliseconds since 1970). */
   signUpSnoozedAt: `gramzi:v${STORAGE_VERSION}:sign-up-snoozed-at`,
+  /** Username from an invite link, kept until the visitor signs in. */
+  pendingInvite: `gramzi:v${STORAGE_VERSION}:pending-invite`,
 } as const;
 
 /** After "Not now", how long the sign-up prompt stays hidden. */
@@ -71,7 +73,14 @@ export const RATE_LIMITS = {
   syncResults: { windowSeconds: 60, max: 30 },
   usernameCheck: { windowSeconds: 60, max: 60 },
   saveProfile: { windowSeconds: 60, max: 10 },
+  friends: { windowSeconds: 60, max: 30 },
 } as const;
+
+/** The most friends one account can have. Keeps the friends list quick to load. */
+export const MAX_FRIENDS = 200;
+
+/** The query flag an invite link carries: /?invite=username */
+export const INVITE_PARAM = "invite";
 
 export const KEYBOARD_ROWS = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"] as const;
 

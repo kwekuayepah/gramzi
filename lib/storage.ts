@@ -1,6 +1,7 @@
 import { MAX_GUESSES, SIGN_UP_SNOOZE_DAYS, STORAGE_KEYS } from "./config";
 import { isValidGuess } from "./game";
 import { mergeResults, parseResults, type GameResult } from "./results";
+import { validateUsername } from "./usernames";
 import { createEmptyStats } from "./stats";
 import { parseThemePreference, type ThemePreference } from "./theme";
 import type { GameState, Stats } from "./types";
@@ -195,4 +196,15 @@ export function clearProgress(storage: StorageLike | null, maxGuesses: number = 
   saveHistory(storage, []);
   saveStats(storage, createEmptyStats(maxGuesses));
   setAccountHint(storage, false);
+}
+
+/** The username from an invite link this visitor opened, if it is still waiting. */
+export function loadPendingInvite(storage: StorageLike | null): string | null {
+  const check = validateUsername(readJson(storage, STORAGE_KEYS.pendingInvite));
+  return check.ok ? check.username : null;
+}
+
+/** Pass null once the invite has been used or has turned out to be no good. */
+export function savePendingInvite(storage: StorageLike | null, username: string | null): void {
+  writeJson(storage, STORAGE_KEYS.pendingInvite, username);
 }
