@@ -17,6 +17,7 @@ import { useHighContrast } from "@/hooks/useTheme";
 import { Board } from "./Board";
 import { IconButton } from "./Button";
 import { ClueBar } from "./ClueBar";
+import { FinishedBar } from "./FinishedBar";
 import { HowToPlayModal } from "./HowToPlayModal";
 import { SettingsIcon, StatsIcon } from "./icons";
 import { Keyboard } from "./Keyboard";
@@ -122,12 +123,17 @@ function DailyGame({ puzzleNumber }: { puzzleNumber: number }) {
         celebrate={game.finishedJustNow && game.status === "won"}
       />
 
-      <Keyboard
-        keyboardState={game.keyboardState}
-        onLetter={game.addLetter}
-        onEnter={game.submitGuess}
-        onBackspace={game.removeLetter}
-      />
+      {isPlaying || openPanel === "stats" ? (
+        <Keyboard
+          keyboardState={game.keyboardState}
+          onLetter={game.addLetter}
+          onEnter={game.submitGuess}
+          onBackspace={game.removeLetter}
+        />
+      ) : (
+        // Game over and the result card is closed: offer the way back to it.
+        <FinishedBar onSeeResult={() => setPanel("stats")} />
+      )}
 
       {openPanel === "help" && <HowToPlayModal onClose={closePanel} />}
       {openPanel === "settings" && <SettingsModal onClose={closePanel} />}
