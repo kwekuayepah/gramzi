@@ -1,11 +1,12 @@
-import { MAX_GUESSES, STORAGE_KEYS } from "./config";
+import { MAX_GUESSES, SIGN_UP_SNOOZE_DAYS, STORAGE_KEYS } from "./config";
 import { isValidGuess } from "./game";
+import { mergeResults, parseResults, type GameResult } from "./results";
 import { createEmptyStats } from "./stats";
 import { parseThemePreference, type ThemePreference } from "./theme";
 import type { GameState, Stats } from "./types";
 
 /** The slice of the Web Storage API we use. Lets tests pass in a fake. */
-export type StorageLike = Pick<Storage, "getItem" | "setItem">;
+export type StorageLike = Pick<Storage, "getItem" | "setItem"> & Partial<Pick<Storage, "removeItem">>;
 
 /** localStorage can be missing or blocked (private mode, strict settings). */
 export function getBrowserStorage(): StorageLike | null {
@@ -132,4 +133,66 @@ export function loadHighContrast(storage: StorageLike | null): boolean {
 
 export function saveHighContrast(storage: StorageLike | null, enabled: boolean): void {
   writeJson(storage, STORAGE_KEYS.highContrast, enabled);
+}
+
+/**
+ * Every finished game saved on this device, oldest first. Entries that do not
+ * fit the rules (see lib/results.ts) are ignored.
+ */
+export function loadHistory(storage: StorageLike | null, todayPuzzle: number): GameResult[] {
+  return parseResults(readJson(storage, STORAGE_KEYS.history), todayPuzzle)?.results ?? [];
+}
+
+export function saveHistory(storage: StorageLike | null, history: readonly GameResult[]): void {
+  writeJson(storage, STORAGE_KEYS.history, mergeResults(history, []));
+}
+
+/** Adds one finished game. A puzzle already in the history is left as it is. */
+export function addToHistory(
+  storage: StorageLike | null,
+  result: GameResult,
+  todayPuzzle: number,
+): GameResult[] {
+  const history = mergeResults(loadHistory(storage, todayPuzzle), [result]);
+  saveHistory(storage, history);
+  return history;
+}
+
+/** Whether this browser may be signed in, so the page knows to ask the server. */
+export function hasAccountHint(storage: StorageLike | null): boolean {
+  return readJson(storage, STORAGE_KEYS.accountHint) === true;
+}
+
+export function setAccountHint(storage: StorageLike | null, value: boolean): void {
+  writeJson(storage, STORAGE_KEYS.accountHint, value);
+}
+
+/** True while "Not now" is still in force for the sign-up prompt. */
+export function isSignUpSnoozed(
+  storage: StorageLike | null,
+  now: Date,
+  snoozeDays: number = SIGN_UP_SNOOZE_DAYS,
+): boolean {
+  const snoozedAt = readJson(storage, STORAGE_KEYS.signUpSnoozedAt);
+  if (typeof snoozedAt !== "number" || !Number.isFinite(snoozedAt)) return false;
+  const elapsed = now.getTime() - snoozedAt;
+  // A time in the future means the clock changed; do not hide the prompt forever.
+  return elapsed >= 0 && elapsed < snoozeDays * 86_400_000;
+}
+
+export function snoozeSignUp(storage: StorageLike | null, now: Date): void {
+  writeJson(storage, STORAGE_KEYS.signUpSnoozedAt, now.getTime());
+}
+
+/**
+ * Forgets the stats and history on this device. Used after signing out or
+ * deleting an account, so the next person on this browser starts clean and
+ * cannot upload someone else's games.
+ */
+export function clearProgress(storage: StorageLike | null, maxGuesses: number = MAX_GUESSES): void {
+  // Today's board goes too: a finished board would be read back into the history.
+  writeJson(storage, STORAGE_KEYS.game, null);
+  saveHistory(storage, []);
+  saveStats(storage, createEmptyStats(maxGuesses));
+  setAccountHint(storage, false);
 }
