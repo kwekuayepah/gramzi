@@ -148,3 +148,24 @@ export const gameResults = pgTable(
     check("game_results_won_matches_guesses", sql`${table.won} = (${table.guesses} is not null)`),
   ],
 );
+
+/**
+ * Who is friends with whom. Friendship goes both ways, so each pair is stored
+ * as two rows (A to B and B to A): "my friends" is then a single lookup.
+ */
+export const friendships = pgTable(
+  "friendships",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    friendId: text("friend_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    createdAt: timestamptz("created_at").notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.userId, table.friendId] }),
+    check("friendships_not_self", sql`${table.userId} <> ${table.friendId}`),
+  ],
+);

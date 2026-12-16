@@ -15,6 +15,13 @@
       "when": 1797409009785,
       "tag": "0001_lock_out_api_roles",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797410336606,
+      "tag": "0002_friendships",
+      "breakpoints": true
     }
   ]
 }

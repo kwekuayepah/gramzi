@@ -3,10 +3,10 @@
  * id always comes from the checked session (see app/actions/account.ts),
  * never from the browser. That is what keeps people to their own data.
  */
-import { asc, eq } from "drizzle-orm";
+import { and, asc, count, eq, inArray, or } from "drizzle-orm";
 import type { GameResult } from "../results";
 import { getDb } from "./index";
-import { gameResults, profiles, user } from "./schema";
+import { friendships, gameResults, profiles, user } from "./schema";
 
 export type Profile = { username: string; displayName: string | null };
 
@@ -72,4 +72,88 @@ export async function insertResults(userId: string, results: readonly GameResult
  */
 export async function deleteUser(userId: string): Promise<void> {
   await getDb().delete(user).where(eq(user.id, userId));
+}
+
+/** The account behind a username, or null if nobody has it. */
+export async function getUserIdByUsername(username: string): Promise<string | null> {
+  const rows = await getDb()
+    .select({ userId: profiles.userId })
+    .from(profiles)
+    .where(eq(profiles.username, username))
+    .limit(1);
+  return rows[0]?.userId ?? null;
+}
+
+export async function countFriends(userId: string): Promise<number> {
+  const rows = await getDb()
+    .select({ total: count() })
+    .from(friendships)
+    .where(eq(friendships.userId, userId));
+  return rows[0]?.total ?? 0;
+}
+
+/** Makes two people friends, both ways. Safe to repeat. */
+export async function addFriendship(userId: string, friendId: string): Promise<void> {
+  await getDb()
+    .insert(friendships)
+    .values([
+      { userId, friendId },
+      { userId: friendId, friendId: userId },
+    ])
+    .onConflictDoNothing();
+}
+
+/** Ends a friendship, both ways. */
+export async function removeFriendship(userId: string, friendId: string): Promise<void> {
+  await getDb()
+    .delete(friendships)
+    .where(
+      or(
+        and(eq(friendships.userId, userId), eq(friendships.friendId, friendId)),
+        and(eq(friendships.userId, friendId), eq(friendships.friendId, userId)),
+      ),
+    );
+}
+
+export type FriendRecord = Profile & { results: GameResult[] };
+
+/** This person's friends, each with their saved results. Never anyone else's. */
+export async function listFriends(userId: string): Promise<FriendRecord[]> {
+  const friends = await getDb()
+    .select({
+      friendId: friendships.friendId,
+      username: profiles.username,
+      displayName: profiles.displayName,
+    })
+    .from(friendships)
+    .innerJoin(profiles, eq(profiles.userId, friendships.friendId))
+    .where(eq(friendships.userId, userId));
+  if (friends.length === 0) return [];
+
+  const rows = await getDb()
+    .select({
+      userId: gameResults.userId,
+      puzzleNumber: gameResults.puzzleNumber,
+      won: gameResults.won,
+      guesses: gameResults.guesses,
+      nudgesUsed: gameResults.nudgesUsed,
+    })
+    .from(gameResults)
+    .where(
+      inArray(
+        gameResults.userId,
+        friends.map((friend) => friend.friendId),
+      ),
+    )
+    .orderBy(asc(gameResults.puzzleNumber));
+
+  const byFriend = new Map<string, GameResult[]>();
+  for (const { userId: owner, ...result } of rows) {
+    byFriend.set(owner, [...(byFriend.get(owner) ?? []), result]);
+  }
+  return friends.map(({ friendId, username, displayName }) => ({
+    username,
+    displayName,
+    results: byFriend.get(friendId) ?? [],
+  }));
 }
