@@ -1,7 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { STORAGE_KEYS } from "@/lib/config";
 import { createEmptyStats, recordResult } from "@/lib/stats";
-import { loadGuesses, loadStats, saveGame, saveStats, type StorageLike } from "@/lib/storage";
+import {
+  hasSeenHelp,
+  loadGuesses,
+  loadStats,
+  markHelpSeen,
+  saveGame,
+  saveStats,
+  type StorageLike,
+} from "@/lib/storage";
 
 function fakeStorage(initial: Record<string, string> = {}): StorageLike & {
   data: Map<string, string>;
@@ -110,5 +118,25 @@ describe("stats", () => {
     expect(loadStats(brokenStorage, 6)).toEqual(createEmptyStats(6));
     expect(loadStats(null, 6)).toEqual(createEmptyStats(6));
     expect(() => saveStats(brokenStorage, createEmptyStats(6))).not.toThrow();
+  });
+});
+
+describe("how-to-play flag", () => {
+  it("is false on a first visit and true after it is marked", () => {
+    const storage = fakeStorage();
+    expect(hasSeenHelp(storage)).toBe(false);
+    markHelpSeen(storage);
+    expect(hasSeenHelp(storage)).toBe(true);
+  });
+
+  it("treats corrupt or unexpected data as not seen", () => {
+    expect(hasSeenHelp(fakeStorage({ [STORAGE_KEYS.seenHelp]: "{oops" }))).toBe(false);
+    expect(hasSeenHelp(fakeStorage({ [STORAGE_KEYS.seenHelp]: '"yes"' }))).toBe(false);
+  });
+
+  it("survives storage that throws or is missing", () => {
+    expect(hasSeenHelp(brokenStorage)).toBe(false);
+    expect(hasSeenHelp(null)).toBe(false);
+    expect(() => markHelpSeen(brokenStorage)).not.toThrow();
   });
 });

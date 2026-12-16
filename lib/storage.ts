@@ -107,3 +107,12 @@ export function loadStats(storage: StorageLike | null, maxGuesses: number = MAX_
 export function saveStats(storage: StorageLike | null, stats: Stats): void {
   writeJson(storage, STORAGE_KEYS.stats, stats);
 }
+
+/** True once the player has dismissed the "How to play" intro. */
+export function hasSeenHelp(storage: StorageLike | null): boolean {
+  return readJson(storage, STORAGE_KEYS.seenHelp) === true;
+}
+
+export function markHelpSeen(storage: StorageLike | null): void {
+  writeJson(storage, STORAGE_KEYS.seenHelp, true);
+}

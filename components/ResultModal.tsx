@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { GAME_NAME, MAX_GUESSES } from "@/lib/config";
 import { getCurrentStreak, getWinPercent } from "@/lib/stats";
 import type { GameStatus, Stats, Word } from "@/lib/types";
+import { Modal } from "./Modal";
 
 /** Indexed by number of guesses taken. Kind, never smug. */
 const WIN_LINES = [
@@ -41,14 +42,6 @@ export function ResultModal({
   const [copyState, setCopyState] = useState<CopyState>("idle");
   const finished = status !== "playing";
 
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [onClose]);
-
   async function copyResult() {
     try {
       await navigator.clipboard.writeText(shareText);
@@ -65,37 +58,7 @@ export function ResultModal({
       : LOSS_LINE;
 
   return (
-    <div
-      className="fixed inset-0 z-10 flex items-end justify-center bg-black/55 p-0 sm:items-center sm:p-4"
-      onClick={onClose}
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="result-title"
-        onClick={(event) => event.stopPropagation()}
-        className="animate-rise max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-2xl bg-surface p-5 shadow-2xl sm:rounded-2xl sm:p-6"
-      >
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <p className="text-xs font-semibold tracking-wide text-ink/50 uppercase">
-              {GAME_NAME} #{puzzleNumber}
-            </p>
-            <h2 id="result-title" className="mt-1 text-xl leading-tight font-bold text-balance">
-              {headline}
-            </h2>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            autoFocus
-            aria-label="Close"
-            className="-mt-1 -mr-1 rounded-full p-2 text-xl leading-none text-ink/60 hover:bg-key hover:text-ink"
-          >
-            ✕
-          </button>
-        </div>
-
+    <Modal eyebrow={`${GAME_NAME} #${puzzleNumber}`} title={headline} onClose={onClose}>
         {finished && <Explainer word={word} />}
 
         <StatsPanel stats={stats} puzzleNumber={puzzleNumber} highlight={status === "won" ? guessCount : null} />
@@ -126,8 +89,7 @@ export function ResultModal({
             <p className="mt-3 text-center text-xs text-ink/50">A new word drops at midnight UTC.</p>
           </div>
         )}
-      </div>
-    </div>
+    </Modal>
   );
 }
 

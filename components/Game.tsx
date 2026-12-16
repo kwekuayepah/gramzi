@@ -4,10 +4,12 @@ import { useState } from "react";
 import { countCluesUsed } from "@/lib/clues";
 import { GAME_NAME, MAX_GUESSES } from "@/lib/config";
 import { buildShareText } from "@/lib/share";
+import { getBrowserStorage, hasSeenHelp, markHelpSeen } from "@/lib/storage";
 import { useGame } from "@/hooks/useGame";
 import { usePuzzleNumber } from "@/hooks/usePuzzleNumber";
 import { Board } from "./Board";
 import { ClueBar } from "./ClueBar";
+import { HowToPlayModal } from "./HowToPlayModal";
 import { Keyboard } from "./Keyboard";
 import { ResultModal } from "./ResultModal";
 
@@ -30,10 +32,18 @@ export function Game() {
 function DailyGame({ puzzleNumber }: { puzzleNumber: number }) {
   // null = follow the game (open once it ends); true/false = the player's choice.
   const [modalChoice, setModalChoice] = useState<boolean | null>(null);
-  const game = useGame(puzzleNumber, modalChoice === true);
+  // First-time visitors get the rules. Safe to read storage here: this
+  // component is only ever mounted in the browser.
+  const [helpOpen, setHelpOpen] = useState(() => !hasSeenHelp(getBrowserStorage()));
+  const game = useGame(puzzleNumber, modalChoice === true || helpOpen);
+
+  function closeHelp() {
+    markHelpSeen(getBrowserStorage());
+    setHelpOpen(false);
+  }
 
   const isPlaying = game.status === "playing";
-  const modalOpen = modalChoice ?? !isPlaying;
+  const resultOpen = !helpOpen && (modalChoice ?? !isPlaying);
   const wordLength = game.word.word.length;
 
   const statusLine = game.showLengthHint
@@ -46,13 +56,23 @@ function DailyGame({ puzzleNumber }: { puzzleNumber: number }) {
     <Shell
       puzzleNumber={puzzleNumber}
       action={
-        <button
-          type="button"
-          onClick={() => setModalChoice(true)}
-          className="rounded-full bg-key px-3 py-1.5 text-sm font-semibold hover:bg-line"
-        >
-          {isPlaying ? "Stats" : "Results"}
-        </button>
+        <div className="flex shrink-0 gap-2">
+          <button
+            type="button"
+            onClick={() => setHelpOpen(true)}
+            aria-label="How to play"
+            className="size-9 rounded-full bg-key text-sm font-bold hover:bg-line"
+          >
+            ?
+          </button>
+          <button
+            type="button"
+            onClick={() => setModalChoice(true)}
+            className="h-9 rounded-full bg-key px-3 text-sm font-semibold hover:bg-line"
+          >
+            {isPlaying ? "Stats" : "Results"}
+          </button>
+        </div>
       }
     >
       <ClueBar clues={game.clues} guessCount={game.guesses.length} isPlaying={isPlaying} />
@@ -80,7 +100,9 @@ function DailyGame({ puzzleNumber }: { puzzleNumber: number }) {
         onBackspace={game.removeLetter}
       />
 
-      {modalOpen && (
+      {helpOpen && <HowToPlayModal onClose={closeHelp} />}
+
+      {resultOpen && (
         <ResultModal
           status={game.status}
           word={game.word}

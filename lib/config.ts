@@ -28,6 +28,7 @@ export const STORAGE_VERSION = 1;
 export const STORAGE_KEYS = {
   game: `gramzi:v${STORAGE_VERSION}:game`,
   stats: `gramzi:v${STORAGE_VERSION}:stats`,
+  seenHelp: `gramzi:v${STORAGE_VERSION}:seen-help`,
 } as const;
 
 export const KEYBOARD_ROWS = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"] as const;
