@@ -25,6 +25,15 @@ npm run build      # production build
 | `hooks/` | `usePuzzleNumber` (which day it is) and `useGame` (state and keyboard input) |
 | `components/` | Rendering only; they forward events to the hook |
 
+## Theme
+
+`app/globals.css` is the single source of truth for colours, type, radius and motion.
+Change a value there once and every component follows; components only use the classes
+it generates (`bg-surface`, `text-muted`, `rounded-card`, `tile-correct`, ...).
+`lib/brand.ts` repeats the few brand values that generated images need, and a test fails
+if the two drift apart. Run the dev server and open `/styleguide` to see every token in
+light and dark side by side (that page does not exist in production).
+
 ## Common changes
 
 - **Add words:** append to the end of `lib/words.ts`. Never insert or reorder, because
