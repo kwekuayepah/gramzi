@@ -122,7 +122,9 @@ function DailyGame({ puzzleNumber }: { puzzleNumber: number }) {
               ? getResultDelayMs(wordLength, game.status === "won")
               : 0
           }
-          onClose={() => setModalChoice(false)}
+          // Mid-game, go back to following the game so the result still opens
+          // by itself at the end. Once it is over, closed means closed.
+          onClose={() => setModalChoice(isPlaying ? null : false)}
         />
       )}
     </Shell>
