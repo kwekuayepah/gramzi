@@ -1,8 +1,18 @@
+import type { Account } from "@/hooks/useAccount";
+import { AccountSettings } from "./AccountSettings";
 import { ContrastToggle } from "./ContrastToggle";
 import { Modal } from "./Modal";
 import { ThemeToggle } from "./ThemeToggle";
 
-export function SettingsModal({ onClose }: { onClose: () => void }) {
+type SettingsModalProps = {
+  onClose: () => void;
+  /** Left out when accounts are not set up. */
+  account?: Account;
+  onSignIn?: () => void;
+  onPickUsername?: () => void;
+};
+
+export function SettingsModal({ onClose, account, onSignIn, onPickUsername }: SettingsModalProps) {
   return (
     <Modal title="Settings" onClose={onClose}>
       <div className="mt-4 space-y-6">
@@ -20,6 +30,12 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
           </div>
           <ContrastToggle />
         </div>
+
+        {account && onSignIn && onPickUsername && (
+          <div className="border-t border-border pt-5">
+            <AccountSettings account={account} onSignIn={onSignIn} onPickUsername={onPickUsername} />
+          </div>
+        )}
       </div>
     </Modal>
   );

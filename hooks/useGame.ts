@@ -5,6 +5,7 @@ import { getUnlockedClues } from "@/lib/clues";
 import { MAX_GUESSES } from "@/lib/config";
 import { getWordForPuzzle } from "@/lib/daily";
 import { getGameStatus, getKeyboardState, isValidGuess, scoreGuess } from "@/lib/game";
+import { buildResult, type GameResult } from "@/lib/results";
 import { recordResult } from "@/lib/stats";
 import { getBrowserStorage, loadGuesses, loadStats, saveGame, saveStats } from "@/lib/storage";
 
@@ -21,7 +22,12 @@ function isForAnotherControl(target: EventTarget | null): boolean {
  * All state for one day's game. Mount it with `key={puzzleNumber}` so a new
  * day starts from a clean slate. Only ever rendered in the browser.
  */
-export function useGame(puzzleNumber: number, paused: boolean) {
+export function useGame(
+  puzzleNumber: number,
+  paused: boolean,
+  /** Called once, with the result, at the moment the game ends. */
+  onFinished?: (result: GameResult) => void,
+) {
   const word = getWordForPuzzle(puzzleNumber);
   const answer = word.word;
 
@@ -73,6 +79,8 @@ export function useGame(puzzleNumber: number, paused: boolean) {
       setStats(nextStats);
       setFinishedJustNow(true);
       saveStats(storage, nextStats);
+      const result = buildResult(puzzleNumber, nextStatus, nextGuesses.length);
+      if (result) onFinished?.(result);
     }
   }
 

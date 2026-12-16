@@ -4,8 +4,8 @@ import { useState } from "react";
 import { GAME_NAME, TOAST_MS } from "@/lib/config";
 import { getResultHeadline, getResultSummary } from "@/lib/result";
 import { deliverShare } from "@/lib/share";
-import { getCurrentStreak, getWinPercent } from "@/lib/stats";
-import type { GameStatus, Stats, Word } from "@/lib/types";
+import type { StatsSummary } from "@/lib/streaks";
+import type { GameStatus, Word } from "@/lib/types";
 import { Button } from "./Button";
 import { Card } from "./Card";
 import { Modal } from "./Modal";
@@ -15,8 +15,10 @@ type ResultModalProps = {
   word: Word;
   puzzleNumber: number;
   guessCount: number;
-  stats: Stats;
+  stats: StatsSummary;
   shareText: string;
+  /** Shown under the Share button, e.g. the invitation to save a streak. */
+  children?: React.ReactNode;
   /** Wait this long before appearing, so the board can finish animating. */
   delayMs?: number;
   onClose: () => void;
@@ -31,6 +33,7 @@ export function ResultModal({
   guessCount,
   stats,
   shareText,
+  children,
   delayMs,
   onClose,
 }: ResultModalProps) {
@@ -96,7 +99,9 @@ export function ResultModal({
         </div>
       )}
 
-      <StatsPanel stats={stats} puzzleNumber={puzzleNumber} highlight={status === "won" ? guessCount : null} />
+      {children}
+
+      <StatsPanel stats={stats} highlight={status === "won" ? guessCount : null} />
     </Modal>
   );
 }
@@ -127,17 +132,16 @@ function Explainer({ word }: { word: Word }) {
 }
 
 type StatsPanelProps = {
-  stats: Stats;
-  puzzleNumber: number;
+  stats: StatsSummary;
   /** The guess count to highlight in the distribution, if today was a win. */
   highlight: number | null;
 };
 
-export function StatsPanel({ stats, puzzleNumber, highlight }: StatsPanelProps) {
+export function StatsPanel({ stats, highlight }: StatsPanelProps) {
   const figures = [
     { label: "Played", value: stats.played },
-    { label: "Win %", value: getWinPercent(stats) },
-    { label: "Streak", value: getCurrentStreak(stats, puzzleNumber) },
+    { label: "Win %", value: stats.winPercent },
+    { label: "Streak", value: stats.currentStreak },
     { label: "Best", value: stats.maxStreak },
   ];
   const mostWins = Math.max(1, ...stats.distribution);
