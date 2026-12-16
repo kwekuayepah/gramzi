@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { getCategoryTitle } from "@/lib/clues";
 import { GAME_NAME, TOAST_MS } from "@/lib/config";
 import { getResultHeadline, getResultSummary } from "@/lib/result";
 import { deliverShare } from "@/lib/share";
@@ -117,7 +118,7 @@ function Explainer({ word }: { word: Word }) {
     <Card as="article" className="mt-4">
       <div className="flex items-baseline justify-between gap-3">
         <h3 className="font-display text-h2 tracking-widest">{word.word}</h3>
-        <span className="text-caption text-muted">{word.category}</span>
+        <span className="text-caption text-muted">{getCategoryTitle(word.category)}</span>
       </div>
       <dl className="mt-3 space-y-3">
         {parts.map((part) => (
