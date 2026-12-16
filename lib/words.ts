@@ -129,14 +129,15 @@ export const WORDS: readonly Word[] = [
       "The salary is lower than I'd like, but the equity makes the overall offer competitive.",
   },
   {
-    word: "KANBAN",
-    category: "Culture",
-    clue: "A board of cards marching from \"To do\" to \"Done\".",
+    word: "AGENT",
+    category: "Tech",
+    clue: "An AI that doesn't just answer you; it goes off and does the task.",
     whatItIs:
-      "A way of managing work visually: tasks are cards that move across columns for each stage, with limits on how much can be in progress at once.",
+      "An AI system that works toward a goal over several steps by itself: it decides what to do next, uses tools such as search or code, checks the result, and carries on.",
     whyPeopleCare:
-      "Everyone can see at a glance what's being worked on and where things are stuck. It came from car factories and now runs countless software teams.",
-    sayItLikeAPro: "Put it on the kanban board so we can see it alongside everything else in progress.",
+      "It moves AI from answering questions to finishing work. It also raises new questions about how much freedom to give software that acts for you.",
+    sayItLikeAPro:
+      "Instead of a chatbot, we're building an agent that can look up the order and issue the refund itself.",
   },
   {
     word: "SERVER",
@@ -249,14 +250,15 @@ export const WORDS: readonly Word[] = [
     sayItLikeAPro: "Traffic is fine; the problem is lower in the funnel, between sign-up and first purchase.",
   },
   {
-    word: "SHIP",
-    category: "Culture",
-    clue: "To get it out the door and into people's hands.",
+    word: "ANGEL",
+    category: "Startup",
+    clue: "A wealthy individual who backs a startup with their own money, very early.",
     whatItIs:
-      "To release something to real users. The word comes from the days when software was physically mailed out on disks.",
+      "A person who invests their own money in a very young company, often before any venture capital firm is involved, usually in exchange for a share of ownership.",
     whyPeopleCare:
-      "In tech, finished and released beats perfect and unreleased. A lot of team culture is built around doing it often.",
-    sayItLikeAPro: "It's good enough to learn from, so let's ship it on Thursday and improve from there.",
+      "They're often the first outside believers a founder finds. The good ones bring advice and introductions that matter as much as the cheque.",
+    sayItLikeAPro:
+      "We're raising a small round from a few angels before we talk to any funds.",
   },
   {
     word: "ROLLBACK",
@@ -279,14 +281,15 @@ export const WORDS: readonly Word[] = [
     sayItLikeAPro: "They raised a seed round last spring and have about a dozen people now.",
   },
   {
-    word: "ROADMAP",
-    category: "Culture",
-    clue: "The plan for what gets built and roughly when.",
+    word: "CLOUD",
+    category: "Tech",
+    clue: "Someone else's computers, rented by the hour.",
     whatItIs:
-      "A high-level plan showing what a team intends to build over the coming months and in what order.",
+      "Computing power, storage, and software delivered over the internet from large data centres, rented as needed instead of bought and run in your own building.",
     whyPeopleCare:
-      "It lines up everyone from engineering to sales around the same priorities. It's also a promise that reality loves to rearrange.",
-    sayItLikeAPro: "That request is on the roadmap for next quarter, right after the mobile release.",
+      "A two-person startup can use the same infrastructure as a giant and pay only for what it uses. The bill can also grow alarmingly fast if nobody is watching.",
+    sayItLikeAPro:
+      "We moved everything to the cloud last year, so adding capacity takes minutes instead of weeks.",
   },
   {
     word: "ENDPOINT",

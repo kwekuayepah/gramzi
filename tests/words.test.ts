@@ -14,6 +14,14 @@ describe("word list", () => {
     expect(new Set(seen).size).toBe(seen.length);
   });
 
+  it("is roughly 40% Startup, 40% Tech and 20% Culture", () => {
+    const share = (category: string) =>
+      WORDS.filter((entry) => entry.category === category).length / WORDS.length;
+    expect(share("Startup")).toBeCloseTo(0.4, 1);
+    expect(share("Tech")).toBeCloseTo(0.4, 1);
+    expect(share("Culture")).toBeCloseTo(0.2, 1);
+  });
+
   describe.each(WORDS.map((entry) => [entry.word, entry] as const))("%s", (_name, entry) => {
     it("is uppercase letters only, within the allowed length", () => {
       expect(entry.word).toMatch(/^[A-Z]+$/);
