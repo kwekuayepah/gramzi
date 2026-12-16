@@ -238,6 +238,7 @@ function DailyGame({ puzzleNumber, auth }: { puzzleNumber: number; auth: AuthOpt
           stats={stats}
           shareText={buildShareText(
             puzzleNumber,
+            game.word.category,
             game.results,
             countCluesUsed(game.guesses.length),
             MAX_GUESSES,

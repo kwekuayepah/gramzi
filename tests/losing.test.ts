@@ -49,10 +49,10 @@ describe("losing a game", () => {
 
   it('scores the share text "X/6"', () => {
     const { results } = play(WRONG_GUESSES);
-    const text = buildShareText(PUZZLE, results, countCluesUsed(WRONG_GUESSES.length));
+    const text = buildShareText(PUZZLE, "Startup", results, countCluesUsed(WRONG_GUESSES.length));
     const lines = text.split("\n");
 
-    expect(lines[0]).toBe("Gramzi #7 X/6");
+    expect(lines[0]).toBe("Gramzi #7 · Startups · X/6");
     expect(lines[1]).toBe("2 clues used");
     // Six rows of emoji, none of them all green.
     expect(lines.slice(3, 9)).toHaveLength(6);

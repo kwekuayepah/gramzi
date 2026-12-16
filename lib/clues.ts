@@ -1,5 +1,16 @@
 import { CLUE_SCHEDULE } from "./config";
-import type { Clues, RevealedLetter, Word } from "./types";
+import type { Category, Clues, RevealedLetter, Word } from "./types";
+
+/** How each category is named to the player: "Today's word is about Startups". */
+const CATEGORY_TITLES: Record<Category, string> = {
+  Startup: "Startups",
+  Tech: "Tech",
+  Culture: "Work culture",
+};
+
+export function getCategoryTitle(category: Category): string {
+  return CATEGORY_TITLES[category];
+}
 
 type Schedule = { hintAfterGuess: number; letterAfterGuess: number };
 

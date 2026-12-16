@@ -9,10 +9,10 @@ function results(guesses: string[], answer: string) {
 
 describe("buildShareText", () => {
   it("builds the header, clue line and emoji grid for a win", () => {
-    const text = buildShareText(12, results(["TAXIS", "PILOT", "PIVOT"], "PIVOT"), 1, 6);
+    const text = buildShareText(12, "Startup", results(["TAXIS", "PILOT", "PIVOT"], "PIVOT"), 1, 6);
     expect(text).toBe(
       [
-        "Gramzi #12 3/6",
+        "Gramzi #12 · Startups · 3/6",
         "1 clue used",
         "",
         "🟨⬛⬛🟨⬛",
@@ -25,32 +25,38 @@ describe("buildShareText", () => {
   });
 
   it("shows X when the word was not found", () => {
-    const text = buildShareText(7, results(["AAAAA", "BBBBB"], "PIVOT"), 2, 2);
-    expect(text.split("\n")[0]).toBe("Gramzi #7 X/2");
+    const text = buildShareText(7, "Startup", results(["AAAAA", "BBBBB"], "PIVOT"), 2, 2);
+    expect(text.split("\n")[0]).toBe("Gramzi #7 · Startups · X/2");
+  });
+
+  it("names the day's category in the header", () => {
+    const win = results(["PIVOT"], "PIVOT");
+    expect(buildShareText(4, "Tech", win, 0).split("\n")[0]).toBe("Gramzi #4 · Tech · 1/6");
+    expect(buildShareText(4, "Culture", win, 0).split("\n")[0]).toBe("Gramzi #4 · Work culture · 1/6");
   });
 
   it("words the clue count naturally", () => {
     const win = results(["PIVOT"], "PIVOT");
-    expect(buildShareText(1, win, 0).split("\n")[1]).toBe("No clues used");
-    expect(buildShareText(1, win, 1).split("\n")[1]).toBe("1 clue used");
-    expect(buildShareText(1, win, 2).split("\n")[1]).toBe("2 clues used");
+    expect(buildShareText(1, "Startup", win, 0).split("\n")[1]).toBe("No clues used");
+    expect(buildShareText(1, "Startup", win, 1).split("\n")[1]).toBe("1 clue used");
+    expect(buildShareText(1, "Startup", win, 2).split("\n")[1]).toBe("2 clues used");
   });
 
   it("adapts the grid width to the word length", () => {
-    const text = buildShareText(3, results(["MOAT"], "MOAT"), 0);
+    const text = buildShareText(3, "Startup", results(["MOAT"], "MOAT"), 0);
     expect(text.split("\n")[3]).toBe("🟩🟩🟩🟩");
   });
 
   it("can use the high-contrast emoji", () => {
-    const text = buildShareText(12, results(["TAXIS", "PIVOT"], "PIVOT"), 0, 6, SHARE_EMOJI_HIGH_CONTRAST);
+    const text = buildShareText(12, "Startup", results(["TAXIS", "PIVOT"], "PIVOT"), 0, 6, SHARE_EMOJI_HIGH_CONTRAST);
     expect(text.split("\n").slice(3, 5)).toEqual(["🟦⬛⬛🟦⬛", "🟧🟧🟧🟧🟧"]);
   });
 
   it("ends with a blank line and then the link back to the game", () => {
-    const lines = buildShareText(1, results(["AAAAA", "PIVOT"], "PIVOT"), 0).split("\n");
+    const lines = buildShareText(1, "Startup", results(["AAAAA", "PIVOT"], "PIVOT"), 0).split("\n");
     expect(lines.slice(-2)).toEqual(["", SITE_URL]);
     expect(lines).toEqual([
-      "Gramzi #1 2/6",
+      "Gramzi #1 · Startups · 2/6",
       "No clues used",
       "",
       "⬛⬛⬛⬛⬛",
@@ -61,7 +67,7 @@ describe("buildShareText", () => {
   });
 
   it("never leaks the letters", () => {
-    const text = buildShareText(12, results(["TAXIS", "PIVOT"], "PIVOT"), 0);
+    const text = buildShareText(12, "Startup", results(["TAXIS", "PIVOT"], "PIVOT"), 0);
     expect(text).not.toMatch(/PIVOT|TAXIS/);
   });
 });

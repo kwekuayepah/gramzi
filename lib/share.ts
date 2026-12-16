@@ -1,5 +1,6 @@
 import { GAME_NAME, MAX_GUESSES, SHARE_EMOJI, SITE_URL } from "./config";
-import type { LetterState } from "./types";
+import { getCategoryTitle } from "./clues";
+import type { Category, LetterState } from "./types";
 
 type EmojiSet = Record<LetterState, string>;
 
@@ -15,7 +16,7 @@ function describeClues(cluesUsed: number): string {
 /**
  * Builds the text people paste into chat, e.g.
  *
- *   Gramzi #12 3/6
+ *   Gramzi #12 · Startups · 3/6
  *   1 clue used
  *
  *   ⬛🟨⬛⬛⬛
@@ -26,6 +27,7 @@ function describeClues(cluesUsed: number): string {
  */
 export function buildShareText(
   puzzleNumber: number,
+  category: Category,
   results: LetterState[][],
   cluesUsed: number,
   maxGuesses: number = MAX_GUESSES,
@@ -38,7 +40,7 @@ export function buildShareText(
     .join("\n");
 
   return [
-    `${GAME_NAME} #${puzzleNumber} ${score}/${maxGuesses}`,
+    `${GAME_NAME} #${puzzleNumber} · ${getCategoryTitle(category)} · ${score}/${maxGuesses}`,
     describeClues(cluesUsed),
     "",
     grid,
