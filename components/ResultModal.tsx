@@ -1,19 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { GAME_NAME, MAX_GUESSES, TOAST_MS } from "@/lib/config";
+import { GAME_NAME, TOAST_MS } from "@/lib/config";
+import { getResultHeadline, getResultSummary } from "@/lib/result";
 import { deliverShare } from "@/lib/share";
 import { getCurrentStreak, getWinPercent } from "@/lib/stats";
 import type { GameStatus, Stats, Word } from "@/lib/types";
 import { Button } from "./Button";
 import { Card } from "./Card";
 import { Modal } from "./Modal";
-
-const HEADLINES: Record<GameStatus, string> = {
-  playing: "Your stats",
-  won: "Nailed it.",
-  lost: "Next one's yours.",
-};
 
 type ResultModalProps = {
   status: GameStatus;
@@ -59,17 +54,12 @@ export function ResultModal({
     // "shared" and "cancelled" need nothing: the share sheet was its own feedback.
   }
 
-  const summary =
-    status === "won"
-      ? `Solved in ${guessCount} of ${MAX_GUESSES}.`
-      : status === "lost"
-        ? `The word was ${word.word}.`
-        : null;
+  const summary = getResultSummary(status, word.word, guessCount);
 
   return (
     <Modal
       eyebrow={`${GAME_NAME} No. ${puzzleNumber}`}
-      title={HEADLINES[status]}
+      title={getResultHeadline(status)}
       delayMs={delayMs}
       onClose={onClose}
     >
