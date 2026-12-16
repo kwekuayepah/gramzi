@@ -12,10 +12,21 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const TITLE = "Gramzi: the daily word game for tech and startup people";
+const DESCRIPTION =
+  "Guess today's tech or startup word in six tries, unlock clues as you go, and finally learn what everyone in the meeting meant.";
+
+// Vercel sets this to the production domain. Social previews need an absolute URL.
+const SITE_URL = process.env.VERCEL_PROJECT_PRODUCTION_URL
+  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+  : "http://localhost:3000";
+
 export const metadata: Metadata = {
-  title: "Gramzi: the daily word game for tech and startup people",
-  description:
-    "Guess today's tech or startup word in six tries, unlock clues as you go, and finally learn what everyone in the meeting meant.",
+  metadataBase: new URL(SITE_URL),
+  title: TITLE,
+  description: DESCRIPTION,
+  openGraph: { title: TITLE, description: DESCRIPTION, siteName: "Gramzi", type: "website" },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
 };
 
 export const viewport: Viewport = {
