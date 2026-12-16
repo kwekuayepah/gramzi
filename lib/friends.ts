@@ -1,4 +1,4 @@
-import { GAME_NAME, INVITE_PARAM } from "./config";
+import { GAME_NAME, INVITE_PARAM, SITE_URL } from "./config";
 import type { GameResult } from "./results";
 import { computeStats } from "./streaks";
 import { validateUsername } from "./usernames";
@@ -49,6 +49,21 @@ export function describeToday(friend: FriendSummary, maxGuesses: number): string
 /** "5-day streak", or "No streak" at zero. */
 export function describeStreak(friend: FriendSummary): string {
   return friend.currentStreak > 0 ? `${friend.currentStreak}-day streak` : "No streak";
+}
+
+/**
+ * The address invite links should point at. Always the real site, whichever
+ * address the player happens to be on (an old domain, a preview build), except
+ * during local development, where the link has to stay on this machine.
+ */
+export function getInviteOrigin(currentOrigin: string): string {
+  try {
+    const { hostname } = new URL(currentOrigin);
+    const isLocal = hostname === "localhost" || hostname === "127.0.0.1" || hostname === "[::1]";
+    return isLocal ? currentOrigin : SITE_URL;
+  } catch {
+    return SITE_URL;
+  }
 }
 
 /** The link a player shares. `origin` is the site address, e.g. https://gramzi.app */

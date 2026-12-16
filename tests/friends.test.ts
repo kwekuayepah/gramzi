@@ -4,6 +4,7 @@ import {
   buildInviteUrl,
   describeStreak,
   describeToday,
+  getInviteOrigin,
   parseInvite,
   sortFriends,
   summarizeFriend,
@@ -109,6 +110,16 @@ describe("invite links", () => {
   it("builds a link on whatever address the site is on", () => {
     expect(buildInviteUrl("pivot_queen", "https://gramzi.app")).toBe("https://gramzi.app/?invite=pivot_queen");
     expect(buildInviteUrl("pivot_queen", "http://localhost:3000/")).toBe("http://localhost:3000/?invite=pivot_queen");
+  });
+
+  it("always points at the real site, except in local development", () => {
+    expect(getInviteOrigin("https://gramzi.app")).toBe("https://gramzi.app");
+    expect(getInviteOrigin("https://gramzi.vercel.app")).toBe("https://gramzi.app");
+    expect(getInviteOrigin("https://www.gramzi.app")).toBe("https://gramzi.app");
+    expect(getInviteOrigin("https://gramzi-abc123-preview.vercel.app")).toBe("https://gramzi.app");
+    expect(getInviteOrigin("http://localhost:3000")).toBe("http://localhost:3000");
+    expect(getInviteOrigin("http://127.0.0.1:3000")).toBe("http://127.0.0.1:3000");
+    expect(getInviteOrigin("not a url")).toBe("https://gramzi.app");
   });
 
   it("puts the link at the end of the share message", () => {

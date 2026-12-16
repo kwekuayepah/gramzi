@@ -8,6 +8,7 @@ import {
   buildInviteUrl,
   describeStreak,
   describeToday,
+  getInviteOrigin,
   type FriendSummary,
 } from "@/lib/friends";
 import { deliverShare } from "@/lib/share";
@@ -67,7 +68,7 @@ export function FriendsModal({ username, onClose }: FriendsModalProps) {
   }
 
   async function invite() {
-    const outcome = await deliverShare(buildInviteText(username, window.location.origin), {
+    const outcome = await deliverShare(buildInviteText(username, getInviteOrigin(window.location.origin)), {
       share: typeof navigator.share === "function" ? (data) => navigator.share(data) : undefined,
       copy: navigator.clipboard ? (text) => navigator.clipboard.writeText(text) : undefined,
     });
@@ -118,7 +119,7 @@ export function FriendsModal({ username, onClose }: FriendsModalProps) {
             <input
               readOnly
               aria-label="Your invite link"
-              value={buildInviteUrl(username, window.location.origin)}
+              value={buildInviteUrl(username, getInviteOrigin(window.location.origin))}
               onFocus={(event) => event.currentTarget.select()}
               className="mt-2 h-12 w-full rounded-button border border-border bg-bg px-3 text-small"
             />
