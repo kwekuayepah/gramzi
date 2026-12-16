@@ -43,6 +43,7 @@ export function Game() {
           wordLength={PLACEHOLDER_WORD_LENGTH}
           maxGuesses={MAX_GUESSES}
           guesses={[]}
+          restoredGuessCount={0}
           results={[]}
           currentGuess=""
           isPlaying={false}
@@ -112,6 +113,7 @@ function DailyGame({ puzzleNumber }: { puzzleNumber: number }) {
         wordLength={wordLength}
         maxGuesses={MAX_GUESSES}
         guesses={game.guesses}
+        restoredGuessCount={game.restoredGuessCount}
         results={game.results}
         currentGuess={game.currentGuess}
         isPlaying={isPlaying}

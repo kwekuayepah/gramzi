@@ -14,7 +14,7 @@ type RowProps = {
   shake?: boolean;
   /** Plays the winning hop after the tiles have flipped. */
   celebrate?: boolean;
-  /** Set to false to show a scored row without the flip (e.g. in an example). */
+  /** Set to false to show a scored row without the flip (a restored row, or an example). */
   animate?: boolean;
 };
 

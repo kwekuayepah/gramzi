@@ -5,6 +5,8 @@ type BoardProps = {
   wordLength: number;
   maxGuesses: number;
   guesses: string[];
+  /** Rows before this index were restored from a saved game and do not flip. */
+  restoredGuessCount: number;
   results: LetterState[][];
   currentGuess: string;
   isPlaying: boolean;
@@ -24,6 +26,7 @@ export function Board({
   wordLength,
   maxGuesses,
   guesses,
+  restoredGuessCount,
   results,
   currentGuess,
   isPlaying,
@@ -46,6 +49,7 @@ export function Board({
                 length={wordLength}
                 letters={guesses[rowIndex]}
                 result={results[rowIndex]}
+                animate={rowIndex >= restoredGuessCount}
                 celebrate={celebrate && rowIndex === guesses.length - 1}
               />
             );

@@ -28,6 +28,9 @@ export function useGame(puzzleNumber: number, paused: boolean) {
   const [guesses, setGuesses] = useState(() =>
     loadGuesses(getBrowserStorage(), puzzleNumber, answer.length),
   );
+  // How many guesses came back from storage. Those rows are shown already
+  // revealed; only guesses made in this visit flip.
+  const [restoredGuessCount] = useState(guesses.length);
   const [stats, setStats] = useState(() => loadStats(getBrowserStorage()));
   const [currentGuess, setCurrentGuess] = useState("");
   const [rejectedCount, setRejectedCount] = useState(0);
@@ -97,6 +100,7 @@ export function useGame(puzzleNumber: number, paused: boolean) {
   return {
     word,
     guesses,
+    restoredGuessCount,
     results: guesses.map((guess) => scoreGuess(guess, answer)),
     currentGuess,
     status,
