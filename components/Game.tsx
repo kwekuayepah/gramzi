@@ -1,0 +1,124 @@
+"use client";
+
+import { useState } from "react";
+import { countCluesUsed } from "@/lib/clues";
+import { GAME_NAME, MAX_GUESSES } from "@/lib/config";
+import { buildShareText } from "@/lib/share";
+import { useGame } from "@/hooks/useGame";
+import { usePuzzleNumber } from "@/hooks/usePuzzleNumber";
+import { Board } from "./Board";
+import { ClueBar } from "./ClueBar";
+import { Keyboard } from "./Keyboard";
+import { ResultModal } from "./ResultModal";
+
+/** Works out which puzzle it is, then hands over to the game for that day. */
+export function Game() {
+  const puzzleNumber = usePuzzleNumber();
+
+  if (puzzleNumber === null) {
+    return (
+      <Shell>
+        <p className="m-auto text-sm text-ink/50">Fetching today&apos;s word…</p>
+      </Shell>
+    );
+  }
+
+  // The key gives every day its own fresh state, including at midnight UTC.
+  return <DailyGame key={puzzleNumber} puzzleNumber={puzzleNumber} />;
+}
+
+function DailyGame({ puzzleNumber }: { puzzleNumber: number }) {
+  // null = follow the game (open once it ends); true/false = the player's choice.
+  const [modalChoice, setModalChoice] = useState<boolean | null>(null);
+  const game = useGame(puzzleNumber, modalChoice === true);
+
+  const isPlaying = game.status === "playing";
+  const modalOpen = modalChoice ?? !isPlaying;
+  const wordLength = game.word.word.length;
+
+  const statusLine = game.showLengthHint
+    ? `Needs ${wordLength} letters. Any letters will do.`
+    : game.status === "lost"
+      ? `The word was ${game.word.word}.`
+      : "";
+
+  return (
+    <Shell
+      puzzleNumber={puzzleNumber}
+      action={
+        <button
+          type="button"
+          onClick={() => setModalChoice(true)}
+          className="rounded-full bg-key px-3 py-1.5 text-sm font-semibold hover:bg-line"
+        >
+          {isPlaying ? "Stats" : "Results"}
+        </button>
+      }
+    >
+      <ClueBar clues={game.clues} guessCount={game.guesses.length} isPlaying={isPlaying} />
+
+      <div className="flex flex-1 flex-col justify-center py-1 sm:py-3">
+        <Board
+          wordLength={wordLength}
+          maxGuesses={MAX_GUESSES}
+          guesses={game.guesses}
+          results={game.results}
+          currentGuess={game.currentGuess}
+          isPlaying={isPlaying}
+          revealedLetter={game.clues.revealedLetter}
+          rejectedCount={game.rejectedCount}
+        />
+        <p role="status" className="mt-2 min-h-5 text-center text-sm font-medium text-ink/70">
+          {statusLine}
+        </p>
+      </div>
+
+      <Keyboard
+        keyboardState={game.keyboardState}
+        onLetter={game.addLetter}
+        onEnter={game.submitGuess}
+        onBackspace={game.removeLetter}
+      />
+
+      {modalOpen && (
+        <ResultModal
+          status={game.status}
+          word={game.word}
+          puzzleNumber={puzzleNumber}
+          guessCount={game.guesses.length}
+          stats={game.stats}
+          shareText={buildShareText(puzzleNumber, game.results, countCluesUsed(game.guesses.length))}
+          onClose={() => setModalChoice(false)}
+        />
+      )}
+    </Shell>
+  );
+}
+
+type ShellProps = {
+  puzzleNumber?: number;
+  action?: React.ReactNode;
+  children: React.ReactNode;
+};
+
+/** The page frame. Rendered on the server too, so it must not depend on the date. */
+function Shell({ puzzleNumber, action, children }: ShellProps) {
+  return (
+    <div className="mx-auto flex h-dvh w-full max-w-xl flex-col px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      <header className="mb-3 flex items-center justify-between border-b border-line pb-3">
+        <div>
+          <h1 className="text-2xl leading-none font-extrabold tracking-tight">
+            {GAME_NAME.toLowerCase()}
+            <span className="text-accent">.</span>
+          </h1>
+          <p className="mt-1 text-xs text-ink/55 [@media(max-height:620px)]:hidden">
+            The daily word game for people who say &ldquo;let&apos;s take this offline&rdquo;
+            {puzzleNumber !== undefined && <span> · #{puzzleNumber}</span>}
+          </p>
+        </div>
+        {action}
+      </header>
+      <main className="flex min-h-0 flex-1 flex-col">{children}</main>
+    </div>
+  );
+}

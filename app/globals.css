@@ -1,0 +1,104 @@
+@import "tailwindcss";
+
+/* Colour tokens. Light is the default; dark follows the device setting. */
+:root {
+  --paper: #f7f5f0;
+  --surface: #ffffff;
+  --ink: #1b1d22;
+  --line: #d9d5cb;
+  --key: #e6e2d8;
+  --accent: #4f46e5;
+  --correct: #2e9e5b;
+  --present: #d99a1c;
+  --absent: #7d828c;
+  --on-tile: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #111318;
+    --surface: #1b1e25;
+    --ink: #eceef2;
+    --line: #353a45;
+    --key: #2a2e38;
+    --accent: #8b85ff;
+    --correct: #2f9e5d;
+    --present: #c98f1c;
+    --absent: #4a4f5a;
+    --on-tile: #ffffff;
+  }
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-line: var(--line);
+  --color-key: var(--key);
+  --color-accent: var(--accent);
+  --color-correct: var(--correct);
+  --color-present: var(--present);
+  --color-absent: var(--absent);
+  --color-on-tile: var(--on-tile);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+
+  --animate-reveal: reveal 0.45s ease-out backwards;
+  --animate-pop: pop 0.1s ease-out;
+  --animate-shake: shake 0.4s ease-in-out;
+  --animate-rise: rise 0.25s ease-out;
+
+  @keyframes reveal {
+    from {
+      transform: rotateX(90deg);
+    }
+    to {
+      transform: rotateX(0);
+    }
+  }
+  @keyframes pop {
+    from {
+      transform: scale(0.9);
+    }
+    to {
+      transform: scale(1);
+    }
+  }
+  @keyframes shake {
+    20%,
+    60% {
+      transform: translateX(-6px);
+    }
+    40%,
+    80% {
+      transform: translateX(6px);
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  /* Stops the page bouncing or zooming while tapping keys quickly. */
+  overscroll-behavior: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
