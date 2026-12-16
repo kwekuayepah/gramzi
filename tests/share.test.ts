@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SHARE_EMOJI_HIGH_CONTRAST } from "@/lib/config";
+import { SHARE_EMOJI_HIGH_CONTRAST, SITE_URL } from "@/lib/config";
 import { scoreGuess } from "@/lib/game";
 import { buildShareText } from "@/lib/share";
 
@@ -11,7 +11,16 @@ describe("buildShareText", () => {
   it("builds the header, clue line and emoji grid for a win", () => {
     const text = buildShareText(12, results(["TAXIS", "PILOT", "PIVOT"], "PIVOT"), 1, 6);
     expect(text).toBe(
-      ["Gramzi #12 3/6", "1 clue used", "", "🟨⬛⬛🟨⬛", "🟩🟩⬛🟩🟩", "🟩🟩🟩🟩🟩"].join("\n"),
+      [
+        "Gramzi #12 3/6",
+        "1 clue used",
+        "",
+        "🟨⬛⬛🟨⬛",
+        "🟩🟩⬛🟩🟩",
+        "🟩🟩🟩🟩🟩",
+        "",
+        "https://gramzi.vercel.app",
+      ].join("\n"),
     );
   });
 
@@ -34,7 +43,21 @@ describe("buildShareText", () => {
 
   it("can use the high-contrast emoji", () => {
     const text = buildShareText(12, results(["TAXIS", "PIVOT"], "PIVOT"), 0, 6, SHARE_EMOJI_HIGH_CONTRAST);
-    expect(text.split("\n").slice(3)).toEqual(["🟦⬛⬛🟦⬛", "🟧🟧🟧🟧🟧"]);
+    expect(text.split("\n").slice(3, 5)).toEqual(["🟦⬛⬛🟦⬛", "🟧🟧🟧🟧🟧"]);
+  });
+
+  it("ends with a blank line and then the link back to the game", () => {
+    const lines = buildShareText(1, results(["AAAAA", "PIVOT"], "PIVOT"), 0).split("\n");
+    expect(lines.slice(-2)).toEqual(["", SITE_URL]);
+    expect(lines).toEqual([
+      "Gramzi #1 2/6",
+      "No clues used",
+      "",
+      "⬛⬛⬛⬛⬛",
+      "🟩🟩🟩🟩🟩",
+      "",
+      "https://gramzi.vercel.app",
+    ]);
   });
 
   it("never leaks the letters", () => {

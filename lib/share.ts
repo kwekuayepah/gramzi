@@ -1,4 +1,4 @@
-import { GAME_NAME, MAX_GUESSES, SHARE_EMOJI } from "./config";
+import { GAME_NAME, MAX_GUESSES, SHARE_EMOJI, SITE_URL } from "./config";
 import type { LetterState } from "./types";
 
 type EmojiSet = Record<LetterState, string>;
@@ -21,6 +21,8 @@ function describeClues(cluesUsed: number): string {
  *   ⬛🟨⬛⬛⬛
  *   🟩🟩⬛🟨⬛
  *   🟩🟩🟩🟩🟩
+ *
+ *   https://gramzi.vercel.app
  */
 export function buildShareText(
   puzzleNumber: number,
@@ -40,5 +42,7 @@ export function buildShareText(
     describeClues(cluesUsed),
     "",
     grid,
+    "",
+    SITE_URL,
   ].join("\n");
 }

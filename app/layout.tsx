@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
 import { ThemeSync } from "@/components/ThemeSync";
 import { BRAND } from "@/lib/brand";
+import { SITE_URL } from "@/lib/config";
 import { buildThemeInitScript } from "@/lib/theme";
 import "./globals.css";
 
@@ -23,12 +24,8 @@ const TITLE = "Gramzi: the daily word game for tech people";
 const DESCRIPTION =
   "Guess today's tech or startup word in six tries, unlock clues as you go, and finally learn what everyone in the meeting meant.";
 
-// Vercel sets this to the production domain. Social previews need an absolute URL.
-const SITE_URL = process.env.VERCEL_PROJECT_PRODUCTION_URL
-  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-  : "http://localhost:3000";
-
 export const metadata: Metadata = {
+  // Social previews need absolute URLs; relative ones below resolve against this.
   metadataBase: new URL(SITE_URL),
   title: TITLE,
   description: DESCRIPTION,
